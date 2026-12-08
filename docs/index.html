@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FoxuMarsDisplay — Source-Available SOEYI Alternative for Mars Gaming VMAX USB LCD Screens</title>
+<title>FoxuMarsDisplay: source-available SOEYI alternative for Mars Gaming VMAX USB LCD screens</title>
 <meta name="description" content="Free for personal use, ultra-lightweight Windows engine for Mars Gaming VMAX, SOEYI, MacroSilicon MS9132 and AIC USB LCD screens. 328+ cloud themes, FOXU // STUDIO editor, ~0.6% CPU, ~60 MB RAM, zero-UAC install, 5 languages.">
 <meta name="keywords" content="Mars Gaming VMAX, SOEYI alternative, MS9132, MS912C, USB LCD PC case screen, AIO LCD, TURZX, theme store, hardware monitor, source available">
 <meta name="author" content="oscarlosu-lab">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-<meta name="theme-color" content="#0b0a0f">
+<meta name="theme-color" content="#141113">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="canonical" href="https://oscarlosu-lab.github.io/FoxuMarsDisplay/">
 <link rel="alternate" hreflang="en" href="https://oscarlosu-lab.github.io/FoxuMarsDisplay/">
@@ -17,96 +17,270 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="FoxuMarsDisplay">
 <meta property="og:url" content="https://oscarlosu-lab.github.io/FoxuMarsDisplay/">
-<meta property="og:title" content="FoxuMarsDisplay — Source-Available SOEYI Alternative">
+<meta property="og:title" content="FoxuMarsDisplay: source-available SOEYI alternative">
 <meta property="og:description" content="328+ cloud themes, FOXU // STUDIO rich-text editor, ~0.6% CPU, zero-UAC install for Mars Gaming VMAX and USB LCD PC case screens.">
 <meta property="og:image" content="https://raw.githubusercontent.com/oscarlosu-lab/FoxuMarsDisplay/main/docs/images/hero-banner.png">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="FoxuMarsDisplay — Source-Available SOEYI Alternative">
+<meta name="twitter:title" content="FoxuMarsDisplay: source-available SOEYI alternative">
 <meta name="twitter:description" content="328+ cloud themes, FOXU // STUDIO editor, ~0.6% CPU, zero-UAC install for USB LCD PC case screens.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/oscarlosu-lab/FoxuMarsDisplay/main/docs/images/hero-banner.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"FoxuMarsDisplay","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"2.1.1","license":"https://github.com/oscarlosu-lab/FoxuMarsDisplay/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest","description":"Source-available engine for Mars Gaming VMAX, SOEYI, MacroSilicon MS9132 and AIC USB LCD screens with a built-in theme store and FOXU // STUDIO editor."}
 </script>
 <style>
-:root{--bg:#0b0a0f;--card:#171421;--line:#2e273f;--ember:#ff6419;--crimson:#ff1f4b;--gold:#ffb820;--text:#f2eefa;--muted:#988fad}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.6}
-a{color:var(--gold)}header{position:relative;padding:56px 20px 24px;text-align:center;background:radial-gradient(circle at 20% 0,#3a1708 0,transparent 55%),radial-gradient(circle at 90% 100%,#3a0a18 0,transparent 50%)}
-.lang-switch{position:absolute;top:16px;right:20px;display:inline-flex;border:1px solid var(--line);border-radius:99px;background:var(--card);overflow:hidden}
-.lang-switch button{border:0;background:transparent;color:var(--muted);padding:6px 14px;font-weight:700;cursor:pointer;font-size:.85rem}
-.lang-switch button.active{background:linear-gradient(90deg,var(--crimson),var(--ember));color:#fff}
-h1{font-size:clamp(2rem,5vw,3.4rem);margin:0 0 8px}h1 span{color:var(--ember)}
-.lead{color:var(--muted);max-width:760px;margin:0 auto 24px;font-size:1.1rem}
-.btn{display:inline-block;padding:14px 28px;border-radius:10px;font-weight:700;text-decoration:none;color:#fff;background:linear-gradient(90deg,var(--crimson),var(--ember));margin:6px}
-.btn.alt{background:var(--card);border:1px solid var(--line);color:var(--text)}
-main{max-width:1100px;margin:0 auto;padding:20px}
-.pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}.pills span{border:1px solid var(--ember);border-radius:99px;padding:6px 16px;background:var(--card);font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px}
-figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}figure img{width:100%;border-radius:8px;display:block}figcaption{color:var(--muted);padding:8px 4px 2px;font-size:.92rem}
-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden}th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--gold)}
-footer{text-align:center;color:var(--muted);padding:40px 20px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
+/* Hallmark · redesign: full · genre: modern-minimal (inferred) · posture: restrained · surface: absolute · hero: headline, one sentence, actions · nav: top bar · footer: links · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, render at 1280x800 not measured in this pass; tokens lifted mechanically */
+:root{
+  --font-sans:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-display:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --font-mono:"Cascadia Mono",Consolas,ui-monospace,monospace;
+  --bg:#141113;
+  --surface:#1c181b;
+  --surface-2:#231e21;
+  --line:#3a3236;
+  --text:#eee7df;
+  --muted:#a89d94;
+  --accent:#ef7440;
+  --accent-ink:#1b0c05;
+  --ok:#9fc98a;
+  --radius:6px;
+  --wrap:1160px;
+  --tone-0c0a0b: #0c0a0b;
+  --tone-f68a5b: #f68a5b;
+  --tone-rgba-0-0-0-7: rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin: 0;background:var(--bg);color:var(--text);font:400 1rem/1.6 var(--font-sans)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--text);text-decoration-color:var(--accent);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.wrap{max-width:var(--wrap);margin: 0 auto;padding: 0 24px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding: 8px 12px;z-index:10}
+.skip:focus{left:8px}
+
+/* top bar */
+.bar{border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap: 24px;height:64px}
+.brand{display:flex;align-items:center;gap: 8px;text-decoration:none;font-weight:600;font-family:var(--font-display);font-size:1.05rem}
+.brand img{width:30px;height:30px}
+.bar nav{display:flex;gap: 20px;margin-left: auto;font-size:.95rem}
+.bar nav a{text-decoration:none;color:var(--muted)}
+.bar nav a:hover{color:var(--text)}
+.lang-switch{display:inline-flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.lang-switch button{border:0;background:transparent;color:var(--muted);padding: 4px 12px;font:600 .85rem var(--font-sans);cursor:pointer}
+.lang-switch button + button{border-left:1px solid var(--line)}
+.lang-switch button.active{background:var(--surface-2);color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+
+/* hero */
+.hero .wrap{display:grid;grid-template-columns:minmax(0, 5fr) minmax(0, 7fr);gap: 56px;align-items:center;padding-top: 56px;padding-bottom: 56px}
+h1{font-family:var(--font-display);font-weight:650;font-size:clamp(2rem,3.6vw,3rem);line-height:1.1;letter-spacing:-.015em;margin: 0 0 16px;max-width:16ch;text-wrap:balance}
+.lead{color:var(--muted);font-size:1.08rem;margin: 0 0 28px;max-width:54ch}
+.lead strong{color:var(--text);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap: 8px;margin-bottom: 32px}
+.btn{display:inline-flex;align-items:center;gap: 8px;padding: 12px 16px;border-radius:var(--radius);font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--surface);transition:border-color .15s,background-color .15s}
+.btn:hover{border-color:var(--muted);color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{background:var(--tone-f68a5b);border-color:var(--tone-f68a5b);color:var(--accent-ink)}
+.btn svg{width:18px;height:18px;flex:none}
+
+.specs{margin: 0;display:grid;grid-template-columns:auto minmax(0, 1fr);column-gap: 24px;border-top:1px solid var(--line);font-size:.93rem;max-width:420px}
+.specs dt,.specs dd{margin: 0;padding: 8px 0;border-bottom:1px solid var(--line)}
+.specs dt{color:var(--muted)}
+.specs dd{font-family:var(--font-mono);text-align:right}
+
+.device{margin: 0;background:var(--tone-0c0a0b);border:1px solid var(--line);border-radius:10px;padding: 8px 8px 0;box-shadow:0 24px 48px -24px var(--tone-rgba-0-0-0-7)}
+.device img{border-radius:4px}
+.device figcaption{color:var(--muted);font-size:.88rem;padding: 8px 4px 12px}
+
+/* sections */
+section{padding: 64px 0;border-top:1px solid var(--line)}
+h2{font-family:var(--font-display);font-weight:600;font-size:clamp(1.5rem,2.4vw,1.9rem);letter-spacing:-.01em;margin: 0 0 28px}
+
+.shots{display:grid;grid-template-columns:minmax(0, 3fr) minmax(0, 2fr);grid-template-rows:auto auto;gap: 20px}
+.shots figure{margin: 0}
+.shots figure:first-child{grid-row:span 2}
+.shots img{border:1px solid var(--line);border-radius:var(--radius);width:100%}
+.shots figcaption{color:var(--muted);font-size:.92rem;margin-top: 8px;max-width:48ch}
+
+.cmp{width:100%;border-collapse:collapse;font-size:.98rem}
+.cmp th,.cmp td{padding: 12px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-weight:600;color:var(--muted);font-size:.9rem;border-bottom-color:var(--muted)}
+.cmp tbody th{font-weight:400;color:var(--muted)}
+.cmp .us{background:var(--surface);color:var(--text)}
+.cmp thead .us{color:var(--accent);box-shadow:inset 0 2px 0 var(--accent)}
+.cmp td.num{font-family:var(--font-mono)}
+.table-scroll{overflow-x:auto}
+
+.hw{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap: 40px;align-items:start}
+.hw ul{list-style:none;margin: 0;padding: 0;border-top:1px solid var(--line)}
+.hw li{padding: 8px 0;border-bottom:1px solid var(--line);display:flex;gap: 12px;align-items:center}
+.hw li svg{width:18px;height:18px;color:var(--ok);flex:none}
+.hw p{color:var(--muted);margin: 0 0 20px;max-width:52ch}
+
+footer{border-top:1px solid var(--line);padding: 36px 0 48px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap: 16px 40px;justify-content:space-between;align-items:flex-start}
+footer p{margin: 0;max-width:62ch}
+footer nav{display:flex;gap: 20px}
+footer a{color:var(--muted)}
+
+@media (max-width:960px){
+  .hero .wrap{grid-template-columns:minmax(0, 1fr);gap: 40px;padding-top: 40px}
+  .shots,.hw{grid-template-columns:minmax(0, 1fr)}
+  .shots figure:first-child{grid-row:auto}
+}
+@media (max-width:640px){
+  .bar nav{display:none}
+  .lang-switch{margin-left: auto}
+  .specs{max-width:none}
+  section{padding: 48px 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+html, body { overflow-x: clip; }
+a:active, button:active { transform: translateY(1px); }
+button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 </style>
 </head>
 <body>
-<header>
-<div class="lang-switch" role="group" aria-label="Language">
-  <button type="button" id="btn-en" class="active" onclick="setLang('en')">EN</button>
-  <button type="button" id="btn-es" onclick="setLang('es')">ES</button>
-</div>
-<img src="images/logo.png" alt="FoxuMarsDisplay Logo" width="84" height="84" style="margin-bottom:10px">
-<h1><span>FOXU</span> // MARS DISPLAY</h1>
-<p class="lead" data-i18n="lead">The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong> and AIC USB LCD screens — built-in theme store, <strong>FOXU // STUDIO</strong> editor, ~0.6% CPU, zero UAC.</p>
-<a class="btn" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest" data-i18n="btn_download">Download Setup v2.1.1</a>
-<a class="btn alt" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay" data-i18n="btn_github">View on GitHub</a>
-<a class="btn alt" href="https://ko-fi.com/oscarlosu" data-i18n="btn_kofi">Support on Ko-fi</a>
-<a class="btn alt" href="https://t.me/oscarlosu_lab" target="_blank" rel="noopener">Telegram</a>
-<div class="pills">
-  <span>~0.6% CPU</span>
-  <span>~60 MB RAM</span>
-  <span data-i18n="pill_themes">328+ cloud themes</span>
-  <span>FOXU // STUDIO</span>
-  <span data-i18n="pill_uac">Zero UAC</span>
-  <span data-i18n="pill_langs">5 languages</span>
-</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 5-3 14"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1 1 1.3 1 2.3M12 3.5c0 1 1 1.3 1 2.3"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M9 21h6M12 17v4"/></symbol>
+</svg>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="images/logo.png" alt="" width="30" height="30">FoxuMarsDisplay</a>
+    <nav aria-label="Sections">
+      <a href="#shots" data-i18n="nav_shots">Screenshots</a>
+      <a href="#compare" data-i18n="nav_cmp">Compare</a>
+      <a href="#hardware" data-i18n="nav_hw">Hardware</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" id="btn-en" class="active" aria-pressed="true" onclick="setLang('en')">EN</button>
+      <button type="button" id="btn-es" aria-pressed="false" onclick="setLang('es')">ES</button>
+    </div>
+  </div>
 </header>
-<main>
-<h2 data-i18n="h_shots">Screenshots</h2>
-<div class="grid">
-<figure><img src="images/screens-dashboard.png" alt="Dashboard with two live USB LCD screens" loading="lazy"><figcaption data-i18n="cap1">Connected USB displays with live preview, brightness and rotation.</figcaption></figure>
-<figure><img src="images/cloud-store.jpg" alt="Cloud theme store with 233+ official themes" loading="lazy"><figcaption data-i18n="cap2">Cloud theme store with orientation and resolution filters.</figcaption></figure>
-<figure><img src="images/unified-gallery.jpg" alt="Unified theme gallery" loading="lazy"><figcaption data-i18n="cap3">Unified gallery: filter, zoom and apply in one click.</figcaption></figure>
-<figure><img src="images/telemetry.png" alt="Real-time hardware telemetry" loading="lazy"><figcaption data-i18n="cap4">Real-time CPU, GPU, RAM and network telemetry.</figcaption></figure>
+
+<main id="main">
+<div class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1 data-i18n="hero_title">A lighter engine for your USB case screens.</h1>
+      <p class="lead" data-i18n="lead">The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong> and AIC USB LCD screens. Built-in theme store, <strong>FOXU // STUDIO</strong> editor, around 0.6% CPU and no UAC prompt.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="btn_download">Download Setup v2.1.1</span></a>
+        <a class="btn" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay"><svg aria-hidden="true"><use href="#i-code"/></svg><span data-i18n="btn_github">View on GitHub</span></a>
+        <a class="btn" href="https://ko-fi.com/oscarlosu"><svg aria-hidden="true"><use href="#i-cup"/></svg><span data-i18n="btn_kofi">Support on Ko-fi</span></a>
+        <a class="btn" href="https://t.me/oscarlosu_lab" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <dl class="specs">
+        <dt data-i18n="s_cpu">CPU with two screens</dt><dd>~0.6%</dd>
+        <dt>RAM</dt><dd>~60 MB</dd>
+        <dt data-i18n="s_themes">Cloud themes</dt><dd>328+</dd>
+        <dt data-i18n="s_uac">UAC prompts</dt><dd data-i18n="s_uac_v">none</dd>
+        <dt data-i18n="s_langs">Languages</dt><dd>5</dd>
+      </dl>
+    </div>
+    <figure class="device">
+      <img src="images/screens-dashboard.png" alt="Dashboard with two live USB LCD screens" width="1024" height="550" fetchpriority="high">
+      <figcaption data-i18n="cap1">Connected USB displays with live preview, brightness and rotation.</figcaption>
+    </figure>
+  </div>
 </div>
-<h2 data-i18n="h_cmp">FoxuMarsDisplay vs stock SOEYI</h2>
-<table>
-<tr><th></th><th data-i18n="th_soeyi">Stock SOEYI</th><th>FoxuMarsDisplay</th></tr>
-<tr><td data-i18n="r_cpu">CPU (2 screens)</td><td>~6–12%</td><td>~0.6–0.9%</td></tr>
-<tr><td>RAM</td><td>~300–600 MB</td><td>~60 MB</td></tr>
-<tr><td data-i18n="r_reboot">MS9132 8 s reboot</td><td data-i18n="v_possible">possible</td><td data-i18n="v_fixed">Fixed (2 Hz keep-alive)</td></tr>
-<tr><td data-i18n="r_uac">UAC on every start</td><td data-i18n="v_yes">yes</td><td data-i18n="v_no">No</td></tr>
-<tr><td data-i18n="r_store">Theme store</td><td data-i18n="v_no_lower">no</td><td data-i18n="v_store">233+ official + mirror</td></tr>
-<tr><td data-i18n="r_src">Source-available</td><td data-i18n="v_no_lower">no</td><td data-i18n="v_lic">Non-Commercial Source-Available</td></tr>
-</table>
+
+<section id="shots" aria-labelledby="h-shots">
+  <div class="wrap">
+    <h2 id="h-shots" data-i18n="h_shots">Screenshots</h2>
+    <div class="shots">
+      <figure><img src="images/cloud-store.jpg" alt="Cloud theme store with 233+ official themes" loading="lazy"><figcaption data-i18n="cap2">Cloud theme store with orientation and resolution filters.</figcaption></figure>
+      <figure><img src="images/unified-gallery.jpg" alt="Unified theme gallery" loading="lazy"><figcaption data-i18n="cap3">Unified gallery: filter, zoom and apply in one click.</figcaption></figure>
+      <figure><img src="images/telemetry.png" alt="Real-time hardware telemetry" loading="lazy"><figcaption data-i18n="cap4">Real-time CPU, GPU, RAM and network telemetry.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="compare" aria-labelledby="h-cmp">
+  <div class="wrap">
+    <h2 id="h-cmp" data-i18n="h_cmp">FoxuMarsDisplay vs stock SOEYI</h2>
+    <div class="table-scroll">
+    <table class="cmp">
+      <thead><tr><th scope="col" data-i18n="th_feature">Feature</th><th scope="col" data-i18n="th_soeyi">Stock SOEYI</th><th scope="col" class="us">FoxuMarsDisplay</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-i18n="r_cpu">CPU (2 screens)</th><td class="num">~6-12%</td><td class="us num">~0.6-0.9%</td></tr>
+        <tr><th scope="row">RAM</th><td class="num">~300-600 MB</td><td class="us num">~60 MB</td></tr>
+        <tr><th scope="row" data-i18n="r_reboot">MS9132 8 s reboot</th><td data-i18n="v_possible">possible</td><td class="us" data-i18n="v_fixed">Fixed (2 Hz keep-alive)</td></tr>
+        <tr><th scope="row" data-i18n="r_uac">UAC on every start</th><td data-i18n="v_yes">yes</td><td class="us" data-i18n="v_no">No</td></tr>
+        <tr><th scope="row" data-i18n="r_store">Theme store</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_store">233+ official + mirror</td></tr>
+        <tr><th scope="row" data-i18n="r_src">Source-available</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_lic">Non-Commercial Source-Available</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="hardware" aria-labelledby="h-hw">
+  <div class="wrap hw">
+    <div>
+      <h2 id="h-hw" data-i18n="h_hw">Screens it drives</h2>
+      <p data-i18n="hw_text">Built for the small LCD panels that ship inside PC cases and AIO coolers. Windows 10 and Windows 11.</p>
+      <a class="btn primary" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="btn_download2">Get v2.1.1</span></a>
+    </div>
+    <ul>
+      <li><svg aria-hidden="true"><use href="#i-plug"/></svg>Mars Gaming VMAX</li>
+      <li><svg aria-hidden="true"><use href="#i-plug"/></svg>SOEYI</li>
+      <li><svg aria-hidden="true"><use href="#i-plug"/></svg>MacroSilicon MS9132</li>
+      <li><svg aria-hidden="true"><use href="#i-plug"/></svg>AIC USB LCD</li>
+    </ul>
+  </div>
+</section>
 </main>
-<footer data-i18n="footer">FoxuMarsDisplay Non-Commercial Source-Available License — Free for personal use. Not affiliated with Mars Gaming, SOEYI, MacroSilicon or TURZX.</footer>
+
+<footer>
+  <div class="wrap">
+    <p data-i18n="footer">FoxuMarsDisplay Non-Commercial Source-Available License. Free for personal use. Not affiliated with Mars Gaming, SOEYI, MacroSilicon or TURZX.</p>
+    <nav aria-label="Project links">
+      <a href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest" data-i18n="f_releases">Releases</a>
+      <a href="https://github.com/oscarlosu-lab/FoxuMarsDisplay">GitHub</a>
+      <a href="https://ko-fi.com/oscarlosu">Ko-fi</a>
+    </nav>
+  </div>
+</footer>
 <script>
 const I18N = {
   en: {
-    lead: 'The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong> and AIC USB LCD screens — built-in theme store, <strong>FOXU // STUDIO</strong> editor, ~0.6% CPU, zero UAC.',
+    skip: 'Skip to content',
+    nav_shots: 'Screenshots',
+    nav_cmp: 'Compare',
+    nav_hw: 'Hardware',
+    hero_title: 'A lighter engine for your USB case screens.',
+    lead: 'The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong> and AIC USB LCD screens. Built-in theme store, <strong>FOXU // STUDIO</strong> editor, around 0.6% CPU and no UAC prompt.',
     btn_download: 'Download Setup v2.1.1',
+    btn_download2: 'Get v2.1.1',
     btn_github: 'View on GitHub',
     btn_kofi: 'Support on Ko-fi',
-    pill_themes: '328+ cloud themes',
-    pill_uac: 'Zero UAC',
-    pill_langs: '5 languages',
+    s_cpu: 'CPU with two screens',
+    s_themes: 'Cloud themes',
+    s_uac: 'UAC prompts',
+    s_uac_v: 'none',
+    s_langs: 'Languages',
     h_shots: 'Screenshots',
     cap1: 'Connected USB displays with live preview, brightness and rotation.',
     cap2: 'Cloud theme store with orientation and resolution filters.',
     cap3: 'Unified gallery: filter, zoom and apply in one click.',
     cap4: 'Real-time CPU, GPU, RAM and network telemetry.',
     h_cmp: 'FoxuMarsDisplay vs stock SOEYI',
+    th_feature: 'Feature',
     th_soeyi: 'Stock SOEYI',
     r_cpu: 'CPU (2 screens)',
     r_reboot: 'MS9132 8 s reboot',
@@ -120,22 +294,34 @@ const I18N = {
     v_store: '233+ official + mirror',
     r_src: 'Source-available',
     v_lic: 'Non-Commercial Source-Available',
-    footer: 'FoxuMarsDisplay Non-Commercial Source-Available License — Free for personal use. Not affiliated with Mars Gaming, SOEYI, MacroSilicon or TURZX.'
+    h_hw: 'Screens it drives',
+    hw_text: 'Built for the small LCD panels that ship inside PC cases and AIO coolers. Windows 10 and Windows 11.',
+    f_releases: 'Releases',
+    footer: 'FoxuMarsDisplay Non-Commercial Source-Available License. Free for personal use. Not affiliated with Mars Gaming, SOEYI, MacroSilicon or TURZX.'
   },
   es: {
-    lead: 'La alternativa source-available a SOEYI (gratuita para uso personal) para pantallas USB LCD <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong> y AIC — tienda de temas integrada, editor <strong>FOXU // STUDIO</strong>, ~0,6 % CPU y sin UAC.',
+    skip: 'Saltar al contenido',
+    nav_shots: 'Capturas',
+    nav_cmp: 'Comparativa',
+    nav_hw: 'Hardware',
+    hero_title: 'Un motor más ligero para las pantallas USB de tu caja.',
+    lead: 'La alternativa source-available a SOEYI (gratuita para uso personal) para pantallas USB LCD <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong> y AIC. Tienda de temas integrada, editor <strong>FOXU // STUDIO</strong>, en torno al 0,6 % de CPU y sin avisos UAC.',
     btn_download: 'Descargar Instalador v2.1.1',
+    btn_download2: 'Descargar v2.1.1',
     btn_github: 'Ver en GitHub',
     btn_kofi: 'Apoyar en Ko-fi',
-    pill_themes: '328+ temas en la nube',
-    pill_uac: 'Sin UAC',
-    pill_langs: '5 idiomas',
+    s_cpu: 'CPU con dos pantallas',
+    s_themes: 'Temas en la nube',
+    s_uac: 'Avisos UAC',
+    s_uac_v: 'ninguno',
+    s_langs: 'Idiomas',
     h_shots: 'Capturas de pantalla',
     cap1: 'Pantallas USB conectadas con vista previa en vivo, brillo y rotación.',
     cap2: 'Tienda de temas en la nube con filtros por orientación y resolución.',
     cap3: 'Galería unificada: filtra, haz zoom y aplica en un clic.',
     cap4: 'Telemetría en tiempo real de CPU, GPU, RAM y red.',
     h_cmp: 'FoxuMarsDisplay frente a SOEYI oficial',
+    th_feature: 'Función',
     th_soeyi: 'SOEYI oficial',
     r_cpu: 'CPU (2 pantallas)',
     r_reboot: 'Reinicio MS9132 cada 8 s',
@@ -149,14 +335,20 @@ const I18N = {
     v_store: '233+ oficiales + espejo',
     r_src: 'Código disponible',
     v_lic: 'Source-Available No Comercial',
-    footer: 'Licencia Non-Commercial Source-Available de FoxuMarsDisplay — Gratis para uso personal. Sin afiliación con Mars Gaming, SOEYI, MacroSilicon ni TURZX.'
+    h_hw: 'Pantallas compatibles',
+    hw_text: 'Pensado para los pequeños paneles LCD que traen las cajas de PC y las refrigeraciones AIO. Windows 10 y Windows 11.',
+    f_releases: 'Versiones',
+    footer: 'Licencia Non-Commercial Source-Available de FoxuMarsDisplay. Gratis para uso personal. Sin afiliación con Mars Gaming, SOEYI, MacroSilicon ni TURZX.'
   }
 };
 function setLang(lang) {
   const dict = I18N[lang] || I18N.en;
   document.documentElement.lang = lang;
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-  document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+  ['en', 'es'].forEach(code => {
+    const b = document.getElementById('btn-' + code);
+    b.classList.toggle('active', lang === code);
+    b.setAttribute('aria-pressed', String(lang === code));
+  });
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
     if (dict[k] !== undefined) el.innerHTML = dict[k];
