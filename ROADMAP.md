@@ -19,6 +19,10 @@ Every feature or fix passes four mandatory gates before release:
 
 ## 2. Completed Milestones
 
+### ✅ v2.1.2 — LHM Memory Leak Fix, Expanded USB LCD Catalog & Protocol Hardening
+- **Unbounded Sensor History Fix:** Disabled `ValuesTimeWindow` ring-buffer accumulation in `HardwareSensorProvider` (`TimeSpan.Zero`), preventing unbounded RAM growth during 24/7 operation.
+- **USB LCD Catalog & Protocol Hardening:** Added 9 USB LCD VID:PID entries (XuanFang rev.B/C, Turing 5"/8.8", WeAct, AX206, WCH CH340, Thermalright/TRCC, MS9132) and hardened MS9132/VMAX framing (`63/63` tests).
+
 ### ✅ v1.0.x – v1.1.0 — Cyber-HUD Engine & Universal Theme Compatibility
 - Ultra-lightweight SkiaSharp renderer, SOEYI `.photo` & TURZX `.smtheme` / `theme.yaml` v2/v3 parser, zero-UAC permanent installer, 5-language auto-detection, radial/graph widgets, and automatic `180°` vertical panel calibration.
 

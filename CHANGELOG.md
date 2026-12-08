@@ -1,5 +1,10 @@
 # Changelog
 
+## [v2.1.2] — 2026-12-08 — LHM Memory Leak Fix, Expanded USB LCD Catalog & Protocol Hardening
+- **LibreHardwareMonitor Unbounded RAM Leak Fix (`HardwareSensorProvider`):** Explicitly disabled sensor history ring-buffer retention (`ValuesTimeWindow = TimeSpan.Zero`) across all hardware sensors, keeping long-running daemon memory flat (`~40 MB`).
+- **Expanded USB LCD Catalog (`UsbDisplayCatalog`):** Added 9 new community-verified USB LCD VID:PID entries including XuanFang rev.B/C, Turing Smart Screen 5"/8.8", WeAct Studio, AX206, WCH CH340, Thermalright/TRCC, and MacroSilicon MS9132.
+- **MS9132 & VMAX Transport Hardening (`MultiProtocolEncoders`, `SerialCdcVmaxBackend`):** Hardened packet framing, bounds validation, and error handling across USB LCD transports (`63/63` unit tests passing).
+
 ## [v2.1.1] — 2026-11-27 — Studio Rich-Text Editor, Color Palette & Manual Weather Location
 - **Manual Weather Location (Sistema Tab):** Added Open-Meteo Geocoding city search with dropdown results, automatic IP geolocation fallback, 5-language live status indicator, `config.json` persistence, and `WEATHER_CITY` sensor support.
 - **`FOXU // STUDIO` Rich-Text Editor:** Added virtualized font selector displaying each font in its own typeface (including theme-bundled fonts), dedicated font size controls (`−`, numeric input, `+`, `10–120` presets), Bold/Italic/Underline/Strikeout/Shadow toggles, Left/Center/Right alignment + 1-click Center on screen, and full `.smtheme` / `Setting.txt` / `theme.json` round-trip persistence.
