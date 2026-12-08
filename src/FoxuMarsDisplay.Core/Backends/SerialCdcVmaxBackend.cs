@@ -14,6 +14,20 @@ public sealed class SerialCdcVmaxBackend : IDisplayBackend
 {
     public const uint HandleBase = 0x30000000u;
     public static readonly byte[] HandshakeBytes = [0xF0, 0xA5, 0x5A, 0x0F];
+    public static readonly byte[] StreamEndMarker = [0xFF, 0xD9, 0xFF, 0xD9];
+
+    public static bool RequiresStreamEndMarkerOnClose(ushort pid) => pid == 0x7792;
+
+    public static byte[] StripDuplicateJpegEoi(byte[] jpeg)
+    {
+        if (jpeg.Length >= 4 &&
+            jpeg[^4] == 0xFF && jpeg[^3] == 0xD9 &&
+            jpeg[^2] == 0xFF && jpeg[^1] == 0xD9)
+        {
+            return jpeg[..^2];
+        }
+        return jpeg;
+    }
 
     private static readonly (ushort Vid, ushort Pid)[] SupportedIds =
     [
@@ -26,6 +40,7 @@ public sealed class SerialCdcVmaxBackend : IDisplayBackend
     private sealed class PortSession : IDisposable
     {
         public uint Handle;
+        public ushort Pid;
         public string PortName = string.Empty;
         public SerialPort Port = null!;
         public DisplayDeviceInfo Info = null!;
@@ -33,7 +48,18 @@ public sealed class SerialCdcVmaxBackend : IDisplayBackend
 
         public void Dispose()
         {
-            try { if (Port.IsOpen) Port.Close(); } catch { }
+            try
+            {
+                if (Port.IsOpen)
+                {
+                    if (RequiresStreamEndMarkerOnClose(Pid))
+                    {
+                        try { Port.Write(StreamEndMarker, 0, StreamEndMarker.Length); } catch { }
+                    }
+                    Port.Close();
+                }
+            }
+            catch { }
             try { Port.Dispose(); } catch { }
         }
     }
@@ -193,6 +219,7 @@ public sealed class SerialCdcVmaxBackend : IDisplayBackend
                 var session = new PortSession
                 {
                     Handle = handle,
+                    Pid = spec.Pid,
                     PortName = portName,
                     Port = port,
                     Info = info
@@ -235,7 +262,7 @@ public sealed class SerialCdcVmaxBackend : IDisplayBackend
         {
             using var data = img.Encode(SKEncodedImageFormat.Jpeg, q);
             if (data != null && (data.Size <= maxBytes || q == 36))
-                return data.ToArray();
+                return StripDuplicateJpegEoi(data.ToArray());
         }
         return [];
     }

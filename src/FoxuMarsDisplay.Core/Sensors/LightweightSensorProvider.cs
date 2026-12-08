@@ -110,12 +110,22 @@ public sealed class LightweightSensorProvider : IDisposable
                 IsBatteryEnabled = false
             };
             computer.Open();
+            foreach (var hw in computer.Hardware)
+                DisableSensorHistory(hw);
             _computer = computer;
         }
         catch
         {
             _computer = null;
         }
+    }
+
+    private static void DisableSensorHistory(IHardware hw)
+    {
+        foreach (var sensor in hw.Sensors)
+            sensor.ValuesTimeWindow = TimeSpan.Zero;
+        foreach (var sub in hw.SubHardware)
+            DisableSensorHistory(sub);
     }
 
     public void SampleOnce()
@@ -163,7 +173,15 @@ public sealed class LightweightSensorProvider : IDisposable
 
                 foreach (var hw in _computer.Hardware)
                 {
-                    hw.Update();
+                    try
+                    {
+                        hw.Update();
+                        DisableSensorHistory(hw);
+                    }
+                    catch
+                    {
+                        continue;
+                    }
                     if (hw.HardwareType == HardwareType.Cpu)
                     {
                         foreach (var s in hw.Sensors)

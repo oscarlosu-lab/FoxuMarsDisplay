@@ -200,22 +200,24 @@ public sealed class MsDisplayBackend : IDisplayBackend
         return 0;
     }
 
-    private static (int Width, int Height, int Refresh) ResolvePanelSize(
+    public static (int Width, int Height, int Refresh) ResolvePanelSize(
         string sn,
-        List<MsDisplayApi.MSDisplayResolution> resolutions)
+        List<MsDisplayApi.MSDisplayResolution>? resolutions = null)
     {
         if (sn.Contains("360*0960", StringComparison.OrdinalIgnoreCase) || sn.Contains("360_0960", StringComparison.OrdinalIgnoreCase))
             return (360, 960, 60);
+        if (sn.Contains("320*0960", StringComparison.OrdinalIgnoreCase) || sn.Contains("320_0960", StringComparison.OrdinalIgnoreCase) || sn.Contains("320*960", StringComparison.OrdinalIgnoreCase))
+            return (320, 960, 60);
         if (sn.Contains("240*0320", StringComparison.OrdinalIgnoreCase) || sn.Contains("240_0320", StringComparison.OrdinalIgnoreCase))
             return (240, 320, 60);
         if (sn.Contains("320*0240", StringComparison.OrdinalIgnoreCase) || sn.Contains("320_0240", StringComparison.OrdinalIgnoreCase))
             return (320, 240, 60);
-        if (sn.Contains("480*0480", StringComparison.OrdinalIgnoreCase) || sn.Contains("480_0480", StringComparison.OrdinalIgnoreCase))
+        if (sn.Contains("480*0480", StringComparison.OrdinalIgnoreCase) || sn.Contains("480_0480", StringComparison.OrdinalIgnoreCase) || sn.Contains("480*480", StringComparison.OrdinalIgnoreCase) || sn.Contains("480_480", StringComparison.OrdinalIgnoreCase) || sn.Contains("480x480", StringComparison.OrdinalIgnoreCase))
             return (480, 480, 60);
         if (sn.Contains("462*1920", StringComparison.OrdinalIgnoreCase) || sn.Contains("462_1920", StringComparison.OrdinalIgnoreCase))
             return (462, 1920, 60);
 
-        if (resolutions.Count > 0)
+        if (resolutions is { Count: > 0 })
         {
             var first = resolutions[0];
             return (first.Width, first.Height, first.Refresh);

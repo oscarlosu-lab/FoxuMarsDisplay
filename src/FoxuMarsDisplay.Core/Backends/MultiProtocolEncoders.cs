@@ -33,6 +33,8 @@ public static class Ms9132Protocol
         ];
     }
 
+    public const int RecommendedInitStepDelayMs = 50;
+
     public static IReadOnlyList<byte[]> BuildInitHidReports(int width, int height, byte vic, byte pixFmt = PixFmtUyvy)
     {
         var list = new List<byte[]>
@@ -44,6 +46,24 @@ public static class Ms9132Protocol
         for (byte reg = 0x00; reg <= 0x7C; reg += 4)
             list.Add([0xB5, 0xC0, reg, 0x00, 0x00, 0x00, 0x00, 0x00]);
         return list;
+    }
+
+    public static IReadOnlyList<(byte[] Report, int DelayAfterMs)> BuildInitHidSequence(
+        int width,
+        int height,
+        byte vic,
+        byte pixFmt = PixFmtUyvy)
+    {
+        var reports = BuildInitHidReports(width, height, vic, pixFmt);
+        var seq = new List<(byte[] Report, int DelayAfterMs)>(reports.Count);
+        foreach (var report in reports)
+        {
+            int delay = report.Length > 0 && (report[0] == 0xA6 || report[0] == 0xB6)
+                ? RecommendedInitStepDelayMs
+                : 0;
+            seq.Add((report, delay));
+        }
+        return seq;
     }
 
     public static byte[] ConvertBgraToUyvy(SKBitmap bitmap)

@@ -73,8 +73,9 @@ public static class UsbDisplayCatalog
         new(0x1CBE, 0x0080, "TURZX 8.0\"", DisplayProtocolFamily.TurzxWinUsb, 800, 1280),
         new(0x1CBE, 0x0088, "TURZX 8.8\" Bar", DisplayProtocolFamily.TurzxWinUsb, 480, 1920),
         new(0x1CBE, 0xA088, "USB Bar 8.8\" SLV3", DisplayProtocolFamily.TurzxWinUsb, 480, 1920),
+        new(0x0525, 0xA4A7, "TURZX 8.8\" USB", DisplayProtocolFamily.TurzxWinUsb, 480, 1920),
         new(0x1CBE, 0x0092, "TURZX 9.2\" Bar", DisplayProtocolFamily.TurzxWinUsb, 462, 1920),
-        new(0x1CBE, 0xA092, "TURZX 9.2\" Bar Alt", DisplayProtocolFamily.TurzxWinUsb, 464, 1920),
+        new(0x1CBE, 0xA092, "TURZX 9.2\" Bar Alt", DisplayProtocolFamily.TurzxWinUsb, 462, 1920),
         new(0x1CBE, 0x0123, "TURZX 3.5\" Win207", DisplayProtocolFamily.TurzxWinUsb, 480, 320),
 
         // WeAct / Thermaltake / NZXT / Corsair / Gigabyte Registry
@@ -92,10 +93,14 @@ public static class UsbDisplayCatalog
         new(0x1D6B, 0x0106, "TURZX 5\" USB Serial", DisplayProtocolFamily.TuringSerial, 800, 480),
 
         // Thermalright / ChiZhu / LY / MiraBox
+        new(0x0416, 0x5406, "Thermalright ALi Bulk", DisplayProtocolFamily.ThermalrightLy, 480, 480),
         new(0x0416, 0x5408, "Thermalright Trofeo Vision LY", DisplayProtocolFamily.ThermalrightLy, 1920, 462),
         new(0x0416, 0x5409, "Thermalright / LOVINGCOOL LY", DisplayProtocolFamily.ThermalrightLy, 480, 320),
         new(0x0416, 0x5302, "Thermalright HID Type-2", DisplayProtocolFamily.ThermalrightHid, 1280, 480),
         new(0x0416, 0x8001, "Thermalright HID 480x480", DisplayProtocolFamily.ThermalrightHid, 480, 480),
+        new(0x0418, 0x5303, "Thermalright HID 64B", DisplayProtocolFamily.ThermalrightHid, 480, 480),
+        new(0x0418, 0x5304, "Thermalright HID 512B", DisplayProtocolFamily.ThermalrightHid, 480, 480),
+        new(0x0402, 0x3922, "Thermalright SCSI Panel", DisplayProtocolFamily.ThermalrightHid, 480, 480),
         new(0x87AD, 0x70DB, "ChiZhu / Somore USBDISPLAY", DisplayProtocolFamily.ChiZhuSomore, 320, 320),
         new(0x87CD, 0x70DB, "ChiZhu / Somore Variant", DisplayProtocolFamily.ChiZhuSomore, 320, 320),
         new(0x5548, 0x1011, "MiraBox D92 9.2\"", DisplayProtocolFamily.MiraBox, 1920, 462),
