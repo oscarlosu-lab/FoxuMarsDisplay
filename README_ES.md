@@ -7,7 +7,7 @@
 🌐 **Idioma:** [English](README.md) | **Español**
 
 [![Release](https://img.shields.io/github/v/release/oscarlosu-lab/FoxuMarsDisplay?color=FF6419&label=release)](https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest)
-[![Descargas](https://img.shields.io/github/downloads/oscarlosu-lab/FoxuMarsDisplay/total?color=FF1F4B)](https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases)
+[![Descargas](https://img.shields.io/github/downloads/oscarlosu-lab/FoxuMarsDisplay/total?style=flat-square&logo=github&color=FF1F4B&label=Descargas)](https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases)
 [![Licencia: Propietaria v1.0](https://img.shields.io/badge/licencia-Propietaria%20v1.0-FFB820)](LICENSE)
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)](#descarga-e-instalación)
 [![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)](#compilar-y-probar-desde-el-código)
