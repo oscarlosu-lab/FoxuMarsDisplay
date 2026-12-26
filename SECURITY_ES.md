@@ -29,4 +29,9 @@ Nuestro objetivo es acusar recibo en un plazo máximo de **72 horas** y coordina
 
 - Descarga instaladores y binarios oficiales **únicamente** desde <https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases>.
 - Verifica siempre la integridad de los archivos con `SHA256SUMS.txt` cuando esté disponible.
-- FoxuMarsDisplay se comunica localmente con pantallas USB HID del chasis y nunca recopila telemetría ni transmite credenciales.
+- FoxuMarsDisplay se comunica localmente con las pantallas USB y nunca recopila telemetría ni transmite credenciales.
+- Todas las funciones de red de `v2.2.0` están **desactivadas por defecto** y son opcionales:
+  - **Control remoto Web/REST local:** solo loopback (`127.0.0.1`) con token Bearer/query opcional.
+  - **Panel inalámbrico QR:** visor de navegador en LAN protegido por token criptográfico de emparejamiento.
+  - **Exportación Home Assistant MQTT:** se conecta únicamente a tu propio broker (TLS opcional) y publica solo métricas numéricas de hardware — nunca títulos de ventanas, nombres de juegos, canciones ni direcciones IP.
+  - **Diagnóstico USB 1-clic (`--diagnose`):** lectura PnP/registro que enmascara los números de serie y omite rutas locales.

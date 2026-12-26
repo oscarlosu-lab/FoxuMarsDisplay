@@ -13,5 +13,8 @@ A clear and concise description of what happened.
 2. ...
 
 ## Environment
-- OS: (e.g. Windows 11, Ubuntu 24.04)
-- App version:
+- OS: (e.g. Windows 11)
+- App version: (e.g. v2.2.0)
+
+## USB Diagnostic Report (optional)
+Attach the masked report from **Diagnose USB** or `FoxuMarsDisplay.Cli.exe --diagnose`.

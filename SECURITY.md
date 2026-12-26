@@ -29,4 +29,9 @@ We aim to acknowledge reports within **72 hours** and coordinate a fix and discl
 
 - Download official installers and binaries **only** from <https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases>.
 - Verify file integrity against the published `SHA256SUMS.txt` checksums whenever provided.
-- FoxuMarsDisplay communicates with USB HID chassis displays locally and never collects telemetry or transmits credentials.
+- FoxuMarsDisplay communicates with USB displays locally and never collects telemetry or transmits credentials.
+- All network features introduced in `v2.2.0` are **disabled by default** and opt-in:
+  - **Local Web/REST remote:** loopback-only (`127.0.0.1`) with optional Bearer/query token.
+  - **Wireless QR panel:** LAN-only browser viewer protected by a cryptographic pairing token.
+  - **Home Assistant MQTT export:** connects only to your configured broker (optional TLS) and publishes numeric hardware metrics only — never window titles, game names, songs, or IP addresses.
+  - **1-click USB diagnostics (`--diagnose`):** read-only PnP/Registry inspection that masks serial numbers and omits local folder paths.

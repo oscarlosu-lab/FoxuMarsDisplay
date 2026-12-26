@@ -36,13 +36,13 @@
 ### Connected USB displays — live preview, brightness, rotation, 0 errors
 ![FoxuMarsDisplay dashboard with two live USB LCD screens: 320x240 horizontal and 360x960 vertical](docs/images/screens-dashboard.png)
 
-### Built-in cloud theme store — 233+ official themes with live thumbnails
-![FoxuMarsDisplay cloud theme store showing official SOEYI themes with resolution and orientation filters](docs/images/cloud-store.jpg)
+### Built-in cloud theme store — 799+ curated themes with live thumbnails
+![FoxuMarsDisplay cloud theme store showing 799+ SOEYI, TURZX and community themes with resolution and orientation filters](docs/images/cloud-store.jpg)
 
 ### Unified gallery — filter by orientation and resolution, click to zoom, apply in one click
 ![FoxuMarsDisplay unified theme gallery with vertical, horizontal and square filters](docs/images/unified-gallery.jpg)
 
-### Real-time hardware telemetry — CPU, NVIDIA GPU (NVML), RAM and network
+### Real-time hardware telemetry — CPU, multi-GPU (NVML + LHM), FPS, RAM and network
 ![FoxuMarsDisplay real-time telemetry for CPU temperature, GPU temperature, memory and network](docs/images/telemetry.png)
 
 ---
@@ -55,7 +55,11 @@
 | RAM | ~300–600 MB | **~60 MB** |
 | MS9132 screen rebooting every ~8 s (OSD watchdog) | possible | **Fixed — 2 Hz USB keep-alive** |
 | UAC prompt on every start | yes | **No (installed scheduled task)** |
-| Built-in theme store | no | **233+ official + HuggingFace mirror** |
+| Built-in theme store | no | **799+ (233+ official + community mirror)** |
+| Wireless phone / tablet panel (QR) | no | **Yes — LAN MJPEG viewer, no app needed** |
+| Home Assistant / MQTT auto-discovery | no | **Yes — MQTT 3.1.1 + `/api/homeassistant`** |
+| Per-game themes & browser exclusion | no | **Yes — `GameThemeRules` + Game Mode** |
+| 1-click USB diagnostics (`--diagnose`) | no | **Yes — masked read-only reports** |
 | Orientation / resolution filters + zoom preview | no | **Yes** |
 | UI languages | limited | **5, auto-detected from Windows** |
 | Source-available | no | **Yes (Proprietary v1.0)** |
@@ -66,40 +70,50 @@
 
 ## Key Features
 
-- **Zero-allocation SkiaSharp renderer** (BGRA8888) with pre-cropped animated GIF cache and dirty-checking → static themes cost ~0 % CPU.
-- **Multi-screen hot-plug**, per-screen brightness (0–100 %), rotation (0° / 90° / 180° / 270°), on/off and Game Mode auto-pause.
-- **Unified theme support:** SOEYI `Setting.txt` + Type 0/1 JSON, `.photo` archives (native extraction, no 7-Zip), **TURZX `.smtheme` & `theme.yaml` v2/v3** (radial arc gauges, history line graphs, auto aspect-fit scaling), **Theme Maker** (`DefaultLine`, segmented `GridLine`, `DisplayImages`), PNG sequences, GIFs, and static images.
-- **Cloud store:** live catalog from the official SOEYI theme site with automatic HuggingFace fallback, orientation (**Vertical / Horizontal / Square**), resolution and *Compatible with my screen* filters, `★ EXACT` match badge.
-- **Click-to-zoom lightbox** for full-resolution previews.
-- **Hardware sensors:** NVIDIA NVML (temp, usage, power, core/VRAM clocks, VRAM GB, fan %), LibreHardwareMonitor (PawnIO) with ACPI fallback, DriveInfo disk usage/free GB, and network throughput. Optional 1-click admin mode for CPU temperature sensors.
-- **5 languages** auto-detected from Windows: Español, English, Français, Deutsch, Português (switchable in *System*).
+- **Zero-allocation SkiaSharp renderer** (BGRA8888) with native Media Foundation `.mp4` decoding, `.sdac` animation cache and dirty-checking → static themes cost ~0 % CPU.
+- **Integrated `FOXU // STUDIO` WYSIWYG editor:** live font preview (including theme-bundled fonts), B/I/U/S/Shadow, alignment, 48-swatch RGBA palette, proportional canvas scaling, and `.smtheme` / `Setting.txt` / `theme.json` export.
+- **Wireless phone / tablet secondary display (QR):** LAN `TcpListener` server (no URL ACL elevation needed) with built-in ISO/IEC 18004 QR code generator, pairing token auth, MJPEG streaming (`/panel/stream`), Wake Lock viewer, fit/fill/fullscreen toggle, and 0 % idle CPU rendering.
+- **Home Assistant integration:** pure-.NET MQTT 3.1.1 publisher with optional TLS, LWT `online`/`offline`, auto-discovery payloads, numeric-only privacy-first telemetry, and authenticated `GET /api/homeassistant`.
+- **Per-game automatic theme profiles:** map processes directly to themes per display (`GameThemeRules`) with generic Game Mode fallback and expanded browser/shell exclusion so fullscreen video never triggers Game Mode.
+- **Multi-GPU & lightweight FPS sensors:** NVML + LibreHardwareMonitor enumeration (`gpu2.*`, `gpu3.*`) across Telemetry, YAML themes and Studio, plus tiered FPS detection (RTSS Shared Memory v2 → elevated DXGI ETW → DWM frame delta).
+- **1-click USB diagnostic report:** read-only `pnputil` + Registry descriptor export with masked serials and no local paths from the UI (**Diagnose USB**) or CLI (`--diagnose` / `devices --report` / `--diagnose-json`).
+- **Audio, lyrics, weather & automation:** WASAPI 16-band FFT spectrum, LRCLIB synced lyrics with ms offset, manual Open-Meteo weather city search, automatic day/night brightness schedule, and local Web/REST remote control (`127.0.0.1:47821`).
+- **5 languages** auto-detected from Windows with 100 % key parity: Español, English, Français, Deutsch, Português (switchable in *System*).
 - **System tray** with automatic thumbnail RAM trim on minimize, single instance, and Named Pipe IPC (`FoxuMarsDisplay_IPC_v1`).
 
 ## Supported Hardware & Resolutions
 
-| Chip / device | Typical products | Resolutions |
+| Chip / device family | Typical products | Resolutions |
 |---|---|---|
-| MacroSilicon **MS912C / MS9132** (`VID_345F&PID_9132`) | Mars Gaming VMAX cases, SOEYI AIO / vertical panels | 240×320, 320×240, 360×960, 480×480 |
-| **AIC** USB display | AIC-based panels | 480×480 and others |
-| Themes also available for | 320×1480, 960×360, 1024×600, 1920×462 … | filtered automatically |
+| MacroSilicon **MS912C / MS9132 / MS9133 / MS9135** | Mars Gaming VMAX cases, SOEYI AIO / vertical panels | 240×320, 320×240, 360×960, 480×480, 1024×600 |
+| **HL-VMAX / SOEYI CDC** & **ArtInChip** | SOEYI CH1L / VMAXC170 / Delta CW360 / AIC panels | 320×1480, 480×320, 480×480 |
+| **TURZX / Turing** (Serial & WinUSB SLV3) | 2.1", 2.8", 3.5", 4.0", 5.0", 6.2", 6.5", 6.8", 8.8", 9.2" | 320×480, 480×480, 800×480, 480×1920, 462×1920 |
+| **Thermalright / ChiZhu / MiraBox** | Trofeo Vision LY, HID LCD, Somore, MiraBox D92 | 320×320, 480×480, 1280×480, 1920×462 |
+| **Phone / Tablet (Wireless QR Panel)** | Any mobile or tablet browser on local Wi-Fi | 360×960, 480×480, 480×800, 800×480, 1024×600 |
 
 ## Ecosystem
 
-Create and edit themes with **[SnakeMarsTheme](https://github.com/Snakefoxu/marsmakertheme)** (Theme Studio). It talks to FoxuMarsDisplay through the local Named Pipe `FoxuMarsDisplay_IPC_v1` to push themes live to your screens.
+- **Built-in `FOXU // STUDIO`:** create, edit and push `.smtheme` themes live to connected displays.
+- **Named Pipe IPC (`FoxuMarsDisplay_IPC_v1`):** query screen status and push themes live from local tools.
+- **Home Assistant & Local REST API:** MQTT 3.1.1 auto-discovery plus `/api/status` and `/api/homeassistant`.
 
 ## Roadmap
 
-See **[ROADMAP.md](ROADMAP.md)** and **[TURZX compatibility plan](docs/TURZX_COMPATIBILITY_PLAN.md)**. Next up:
-1. Native TURZX themes + USB-serial panels.
-2. Full Theme Maker compatibility and a next-gen integrated theme creator.
-3. Video wallpapers (MP4/WebM), per-screen slideshow UI, and CI/CD.
+See **[ROADMAP.md](ROADMAP.md)** and **[CHANGELOG.md](CHANGELOG.md)** for full release history. Next up (`v2.3.0+`):
+1. Additional native HID/USB drivers for newly cataloged AIO and GPU edge displays.
+2. Per-screen slideshow playlist editor and shuffle UI.
+3. One-click horizontal ↔ vertical layout adaptation presets in `FOXU // STUDIO`.
 
-## Build & Test from Source
+## Build, Test & Diagnostics from Source
 
 ```powershell
 dotnet build FoxuMarsDisplay.slnx -c Release
-dotnet test tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj -c Release
+dotnet test tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj -c Release   # 76/76 passing
 .\scripts\Build-Installer.ps1   # produces dist\FoxuMarsDisplay_Setup.exe
+
+# Read-only USB descriptor diagnostic report (serials masked)
+src\FoxuMarsDisplay.Cli\bin\Release\net8.0-windows\FoxuMarsDisplay.Cli.exe --diagnose
+src\FoxuMarsDisplay.Cli\bin\Release\net8.0-windows\FoxuMarsDisplay.Cli.exe --diagnose-json
 ```
 
 The native USB SDK libraries are not redistributed in this repository; place `MSDISPLAYSDKWRRAPER.dll` and `AicUsbDisplay.dll` (x64) in `vendor/native/x64/` before building the installer.
