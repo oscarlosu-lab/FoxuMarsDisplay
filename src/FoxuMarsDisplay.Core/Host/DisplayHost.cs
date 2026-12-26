@@ -419,7 +419,7 @@ public sealed class DisplayHost : IDisposable
                 Config.MqttPublishIntervalSec),
             () => _sensors.Current,
             () => _sessions.Values.Count(s => s.Profile.IsEnabled),
-            "2.1.2");
+            "2.2.0");
         _mqttPublisher.Start();
     }
 
@@ -455,7 +455,7 @@ public sealed class DisplayHost : IDisposable
         _httpServer = new LocalHttpRemoteServer(
             Config.HttpRemotePort,
             Config.HttpRemoteToken,
-            "2.1.2",
+            "2.2.0",
             GetStatuses,
             () => _sensors.Current,
             HandleRemoteCommand);
@@ -775,7 +775,7 @@ public sealed class DisplayHost : IDisposable
         UsbRecoveryHelper.EnumerateDisplayDevices();
 
     public UsbDiagnosticReport CollectUsbDiagnosticReport() =>
-        UsbDiagnosticReporter.Collect(GetStatuses(), "2.1.2");
+        UsbDiagnosticReporter.Collect(GetStatuses(), "2.2.0");
 
     private void ProcessScreenTick(ScreenSession session, SensorSnapshot snapshot, long nowMs)
     {

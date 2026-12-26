@@ -1,5 +1,13 @@
 # Changelog
 
+## [v2.2.0] — 2026-12-26 — Wireless QR Panel, Home Assistant MQTT, Per-Game Profiles, Multi-GPU & 1-Click USB Diagnostics
+- **Wireless Phone / Tablet Secondary Display (QR):** Built-in LAN `TcpListener` server (`WirelessPanelServer`, zero URL ACL elevation required) with pure ISO/IEC 18004 QR code generator (`QrCodeMatrix`, ECC-M versions 1–10), pairing token authentication, MJPEG live streaming (`/panel/stream`), Wake Lock viewer, fit/fill/fullscreen toggle, and 0% idle CPU rendering.
+- **Home Assistant Telemetry Export (MQTT & HTTP):** Pure-.NET MQTT 3.1.1 publisher (`HomeAssistantMqttPublisher`) with optional TLS, LWT `online`/`offline`, Home Assistant auto-discovery payloads, numeric-only privacy-first telemetry, and authenticated `GET /api/homeassistant` endpoint.
+- **Per-Game Automatic Theme Profiles & Browser Exclusion:** Added per-display `GameThemeRules` (`process -> theme`) with generic Game Mode fallback (`GameProfileMatcher`) and expanded browser/shell exclusion list (`chrome`, `msedge`, `firefox`, `brave`, `thorium`, `palemoon`, `maxthon`, `duckduckgo`, `qqbrowser`, `360se`, `sogouexplorer`).
+- **Multi-GPU (`gpu2.*`, `gpu3.*`) & Lightweight FPS Sensor:** Expanded NVML + LibreHardwareMonitor enumeration to multi-GPU (`AdditionalGpus`, `GPU2*`/`GPU3*` tokens in `SensorSnapshot`, YAML themes, Telemetry tab, and `FOXU // STUDIO`), plus tiered `LightweightFpsProvider` (RTSS Shared Memory v2 → elevated native DXGI ETW → DWM frame delta fallback).
+- **1-Click USB Diagnostic Report & CLI:** Read-only `UsbDiagnosticReporter` (`pnputil` EN/ES + Registry descriptor enrichment) with strict serial masking, GitHub issue prefill URL, WPF **Diagnose USB** buttons, and CLI `--diagnose` / `devices --report` / `--diagnose-json`.
+- **Verification:** Full 5-language UI key parity (`en`, `es`, `fr`, `de`, `pt`), **`76/76` unit tests passing**, OpenCV QR decode `10/10`, and live Playwright + LAN + MQTT E2E verification.
+
 ## [v2.1.2] — 2026-12-08 — LHM Memory Leak Fix, Expanded USB LCD Catalog & Protocol Hardening
 - **LibreHardwareMonitor Unbounded RAM Leak Fix (`HardwareSensorProvider`):** Explicitly disabled sensor history ring-buffer retention (`ValuesTimeWindow = TimeSpan.Zero`) across all hardware sensors, keeping long-running daemon memory flat (`~40 MB`).
 - **Expanded USB LCD Catalog (`UsbDisplayCatalog`):** Added 9 new community-verified USB LCD VID:PID entries including XuanFang rev.B/C, Turing Smart Screen 5"/8.8", WeAct Studio, AX206, WCH CH340, Thermalright/TRCC, and MacroSilicon MS9132.

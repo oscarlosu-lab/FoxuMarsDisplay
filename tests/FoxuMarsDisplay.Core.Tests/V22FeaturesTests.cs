@@ -54,7 +54,7 @@ public sealed class V22FeaturesTests
 
         var report = new UsbDiagnosticReport(
             DateTime.UtcNow,
-            "2.1.2",
+            "2.2.0",
             "Windows Test",
             [
                 new ScreenRuntimeStatus(
@@ -230,7 +230,7 @@ public sealed class V22FeaturesTests
         Assert.Equal(2, doc.RootElement.GetProperty("active_displays").GetInt32());
 
         var discovery = HomeAssistantMqttPublisher.BuildDiscoveryPayloads(
-            "foxumars_test", "Test PC", "foxumars/test", "homeassistant", "2.1.2", additionalGpuCount: 1);
+            "foxumars_test", "Test PC", "foxumars/test", "homeassistant", "2.2.0", additionalGpuCount: 1);
         Assert.True(discovery.Count >= 17);
         Assert.Contains(discovery, d => d.Topic == "homeassistant/sensor/foxumars_test/cpu_temp/config");
         Assert.Contains(discovery, d => d.Topic == "homeassistant/sensor/foxumars_test/gpu2_temp/config");
@@ -288,7 +288,7 @@ public sealed class V22FeaturesTests
             new MqttPublishSettings("127.0.0.1", port, false, null, null, "foxumars/unit", true, "homeassistant", 2),
             () => new SensorSnapshot { CpuTemp = 50, GpuTemp = 60, CpuUsage = 20 },
             () => 1,
-            "2.1.2");
+            "2.2.0");
 
         pub.Start();
         var gotPublish = await Task.WhenAny(pubConnected.Task, Task.Delay(4000)) == pubConnected.Task;
@@ -307,7 +307,7 @@ public sealed class V22FeaturesTests
         using var server = new LocalHttpRemoteServer(
             port,
             "secret-ha",
-            "2.1.2",
+            "2.2.0",
             () => [new ScreenRuntimeStatus(1, "SN1", 360, 960, "Demo", "demo.smtheme", 80, 0, true, false, 5, 0, 0, 0, 0)],
             () => new SensorSnapshot { CpuTemp = 47.5, GpuUsage = 66, Fps = 95 },
             _ => true);

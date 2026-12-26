@@ -91,7 +91,7 @@ public static class UsbDiagnosticReporter
 
     public static UsbDiagnosticReport Collect(
         IReadOnlyList<ScreenRuntimeStatus>? activeScreens = null,
-        string appVersion = "2.1.2",
+        string appVersion = "2.2.0",
         int timeoutMs = 4500)
     {
         var screens = activeScreens ?? [];
@@ -148,7 +148,7 @@ public static class UsbDiagnosticReporter
 
         return new UsbDiagnosticReport(
             DateTime.UtcNow,
-            string.IsNullOrWhiteSpace(appVersion) ? "2.1.2" : appVersion,
+            string.IsNullOrWhiteSpace(appVersion) ? "2.2.0" : appVersion,
             RuntimeInformation.OSDescription,
             screens,
             ordered,

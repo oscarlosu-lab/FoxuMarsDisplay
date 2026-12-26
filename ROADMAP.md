@@ -19,6 +19,13 @@ Every feature or fix passes four mandatory gates before release:
 
 ## 2. Completed Milestones
 
+### ✅ v2.2.0 — Wireless QR Panel, Home Assistant MQTT, Per-Game Profiles, Multi-GPU & 1-Click USB Diagnostics
+- **Wireless QR Secondary Display:** LAN `TcpListener` MJPEG viewer with built-in ISO/IEC 18004 QR generator (`QrCodeMatrix`), token auth, and 0% idle CPU rendering.
+- **Home Assistant Integration:** Pure-.NET MQTT 3.1.1 publisher with auto-discovery + `GET /api/homeassistant` REST endpoint (privacy-first numeric telemetry).
+- **Per-Game Profiles & Browser Exclusion:** Per-display `GameThemeRules` mapping and expanded browser/shell exclusion filter.
+- **Multi-GPU & Lightweight FPS:** `gpu2.*`/`gpu3.*` sensor tokens (NVML + LHM + YAML + Studio) and tiered `LightweightFpsProvider` (RTSS v2 → DXGI ETW → DWM delta).
+- **1-Click USB Diagnostics:** Read-only masked descriptor reports from UI and CLI (`--diagnose` / `--diagnose-json`), **`76/76` unit tests**.
+
 ### ✅ v2.1.2 — LHM Memory Leak Fix, Expanded USB LCD Catalog & Protocol Hardening
 - **Unbounded Sensor History Fix:** Disabled `ValuesTimeWindow` ring-buffer accumulation in `HardwareSensorProvider` (`TimeSpan.Zero`), preventing unbounded RAM growth during 24/7 operation.
 - **USB LCD Catalog & Protocol Hardening:** Added 9 USB LCD VID:PID entries (XuanFang rev.B/C, Turing 5"/8.8", WeAct, AX206, WCH CH340, Thermalright/TRCC, MS9132) and hardened MS9132/VMAX framing (`63/63` tests).
@@ -43,7 +50,7 @@ Every feature or fix passes four mandatory gates before release:
 
 ---
 
-## 3. Future Backlog (v2.2.0+)
+## 3. Future Backlog (v2.3.0+)
 - **Additional Native Backends:** Direct HID/USB drivers for newly cataloged AIO and GPU edge displays.
 - **Per-Screen Slideshow UI:** Playlist editor and shuffle controls in the main dashboard (backend `SlideshowEnabled` / `SlideshowIntervalSec` already supported in `config.json`).
 - **Automated Layout Import/Export Presets:** One-click horizontal ↔ vertical layout adaptation templates in `FOXU // STUDIO`.
