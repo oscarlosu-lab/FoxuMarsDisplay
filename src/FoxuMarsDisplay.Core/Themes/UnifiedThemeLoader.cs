@@ -1196,6 +1196,8 @@ public static class UnifiedThemeLoader
     private static string MapYamlPathToSensor(string[] parts)
     {
         string joined = string.Join(".", parts);
+        if (TryMapIndexedGpuYaml(joined, out string indexedGpuSensor))
+            return indexedGpuSensor;
         if (joined.Contains("CPU.TEMPERATURE", StringComparison.OrdinalIgnoreCase)) return "CPUT";
         if (joined.Contains("CPU.PERCENTAGE", StringComparison.OrdinalIgnoreCase) || joined.Contains("CPU.LOAD", StringComparison.OrdinalIgnoreCase)) return "CpuUsage";
         if (joined.Contains("CPU.FREQUENCY", StringComparison.OrdinalIgnoreCase)) return "CpuFrequency";
@@ -1236,17 +1238,61 @@ public static class UnifiedThemeLoader
         return parts.Length >= 2 ? parts[^2] : parts[0];
     }
 
-    private static string DefaultYamlUnit(string sensorKey) => sensorKey.ToUpperInvariant() switch
+    private static bool TryMapIndexedGpuYaml(string joined, out string sensorKey)
     {
-        "CPUT" or "GPUT" or "DISKTEMP" or "TEMPERATURE_FELT" or "WEATHER_TEMP" => "°C",
-        "CPUUSAGE" or "GPUUSAGE" or "GPUMEMORYLOAD" or "MEMORYUSAGE" or "DISKUSAGE" or "GPUFAN" or "SWAP" or "SYSTEMLOAD" or "HUMIDITY" => "%",
-        "CPUFREQUENCY" or "GPUFREQUENCY" => "MHz",
-        "CPUTEC" or "GPUTEC" => "W",
-        "MEMORYUSED" or "MEMORYFREE" or "MEMORYTOTAL" or "GPUMEMORYUSED" or "GPUMEMORYTOTAL" or "DISKUSED" or "DISKFREE" or "DISKTOTAL" => "GB",
-        "UPNETSPEED" or "DOWNNETSPEED" => "KB/s",
-        "PING" => " ms",
-        _ => string.Empty
-    };
+        sensorKey = string.Empty;
+        string upper = joined.ToUpperInvariant();
+        int idx = upper.IndexOf("GPU", StringComparison.Ordinal);
+        if (idx < 0 || idx + 4 >= upper.Length || !char.IsDigit(upper[idx + 3]))
+            return false;
+
+        int numStart = idx + 3;
+        int numEnd = numStart;
+        while (numEnd < upper.Length && char.IsDigit(upper[numEnd]))
+            numEnd++;
+        if (!int.TryParse(upper.AsSpan(numStart, numEnd - numStart), out int gpuNum) || gpuNum < 2)
+            return false;
+
+        string tail = upper[numEnd..];
+        if (tail.Contains("TEMPERATURE") || tail.Contains(".TEMP")) { sensorKey = $"GPU{gpuNum}T"; return true; }
+        if (tail.Contains("PERCENTAGE") || tail.Contains("LOAD")) { sensorKey = $"GPU{gpuNum}USAGE"; return true; }
+        if (tail.Contains("MEMORY_PERCENT") || tail.Contains("VRAM_PERCENT")) { sensorKey = $"GPU{gpuNum}MEMLOAD"; return true; }
+        if (tail.Contains("MEMORY_USED") || tail.Contains("VRAM_USED")) { sensorKey = $"GPU{gpuNum}MEMUSED"; return true; }
+        if (tail.Contains("MEMORY_TOTAL") || tail.Contains("VRAM_TOTAL")) { sensorKey = $"GPU{gpuNum}MEMTOTAL"; return true; }
+        if (tail.Contains("MEMORY") || tail.Contains("VRAM")) { sensorKey = $"GPU{gpuNum}MEMLOAD"; return true; }
+        if (tail.Contains("FREQUENCY") || tail.Contains("CLOCK")) { sensorKey = $"GPU{gpuNum}FREQ"; return true; }
+        if (tail.Contains("POWER")) { sensorKey = $"GPU{gpuNum}POWER"; return true; }
+        if (tail.Contains("FAN")) { sensorKey = $"GPU{gpuNum}FAN"; return true; }
+        return false;
+    }
+
+    private static string DefaultYamlUnit(string sensorKey)
+    {
+        string upper = sensorKey.ToUpperInvariant();
+        if (FoxuMarsDisplay.Core.Sensors.SensorSnapshot.TryParseIndexedGpuKey(upper, out _, out string metric))
+        {
+            return metric switch
+            {
+                "T" or "TEMP" or "TEMPERATURE" => "°C",
+                "USAGE" or "PERCENTAGE" or "LOAD" or "MEMLOAD" or "MEMORYLOAD" or "FAN" => "%",
+                "FREQ" or "FREQUENCY" or "CLOCK" => "MHz",
+                "POWER" or "TEC" => "W",
+                "MEMUSED" or "MEMORYUSED" or "MEMTOTAL" or "MEMORYTOTAL" => "GB",
+                _ => string.Empty
+            };
+        }
+        return upper switch
+        {
+            "CPUT" or "GPUT" or "DISKTEMP" or "TEMPERATURE_FELT" or "WEATHER_TEMP" => "°C",
+            "CPUUSAGE" or "GPUUSAGE" or "GPUMEMORYLOAD" or "MEMORYUSAGE" or "DISKUSAGE" or "GPUFAN" or "SWAP" or "SYSTEMLOAD" or "HUMIDITY" => "%",
+            "CPUFREQUENCY" or "GPUFREQUENCY" => "MHz",
+            "CPUTEC" or "GPUTEC" => "W",
+            "MEMORYUSED" or "MEMORYFREE" or "MEMORYTOTAL" or "GPUMEMORYUSED" or "GPUMEMORYTOTAL" or "DISKUSED" or "DISKFREE" or "DISKTOTAL" => "GB",
+            "UPNETSPEED" or "DOWNNETSPEED" => "KB/s",
+            "PING" => " ms",
+            _ => string.Empty
+        };
+    }
 
     private static TextAlignMode ResolveAnchorAlign(string? anchor, string? align)
     {

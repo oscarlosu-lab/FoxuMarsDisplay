@@ -45,18 +45,27 @@ public static class IdleDetector
 
     public static string GetForegroundProcessName()
     {
+        GetForegroundProcessInfo(out _, out string processName);
+        return processName;
+    }
+
+    public static void GetForegroundProcessInfo(out uint pid, out string processName)
+    {
+        pid = 0;
+        processName = string.Empty;
         try
         {
             IntPtr hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return string.Empty;
-            GetWindowThreadProcessId(hwnd, out uint pid);
-            if (pid == 0) return string.Empty;
+            if (hwnd == IntPtr.Zero) return;
+            GetWindowThreadProcessId(hwnd, out pid);
+            if (pid == 0) return;
             using var proc = Process.GetProcessById((int)pid);
-            return proc.ProcessName ?? string.Empty;
+            processName = proc.ProcessName ?? string.Empty;
         }
         catch
         {
-            return string.Empty;
+            pid = 0;
+            processName = string.Empty;
         }
     }
 }

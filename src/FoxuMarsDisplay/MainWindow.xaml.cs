@@ -9,6 +9,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using FoxuMarsDisplay.Core.Backends;
+using FoxuMarsDisplay.Core.Config;
 using FoxuMarsDisplay.Core.Host;
 using FoxuMarsDisplay.Core.Sensors;
 using FoxuMarsDisplay.Core.Themes;
@@ -436,6 +438,10 @@ public partial class MainWindow : Window
         ChkHttpRemote.IsChecked = _host.Config.HttpRemoteEnabled;
         BtnOpenHttpRemote.IsEnabled = _host.Config.HttpRemoteEnabled;
 
+        LoadGameProfilesUi();
+        LoadWirelessPanelUi();
+        LoadMqttUi();
+
         TxtWeatherSearch.Text = _host.Config.WeatherCity;
         UpdateWeatherLocationStatus();
 
@@ -798,8 +804,25 @@ public partial class MainWindow : Window
             TxtTelCpuSub.Text = LocalizationService.Format("Str_UsagePowerFmt", snap.CpuUsage, snap.CpuPowerW);
             TxtTelGpuTemp.Text = $"{snap.GpuTemp:F1} °C";
             TxtTelGpuSub.Text = LocalizationService.Format("Str_UsagePowerFmt", snap.GpuUsage, snap.GpuPowerW);
+            TxtTelFps.Text = LocalizationService.Format("Str_TelFpsFmt", snap.Fps);
+            if (snap.AdditionalGpus.Count > 0)
+            {
+                var g2 = snap.AdditionalGpus[0];
+                CardGpu2.Visibility = Visibility.Visible;
+                TxtTelGpu2Title.Text = string.IsNullOrWhiteSpace(g2.Name) ? "GPU 2" : g2.Name;
+                TxtTelGpu2Temp.Text = $"{g2.Temp:F1} °C";
+                TxtTelGpu2Sub.Text = LocalizationService.Format("Str_TelGpu2Fmt", g2.Usage, g2.PowerW, g2.MemoryLoad);
+            }
+            else
+            {
+                CardGpu2.Visibility = Visibility.Collapsed;
+            }
             TxtTelRam.Text = $"{snap.MemoryUsagePct:F0} %";
             TxtTelNet.Text = $"↓ {snap.NetDownKbps:F0} KB/s | ↑ {snap.NetUpKbps:F0} KB/s";
+            if (TxtWirelessClients != null)
+                TxtWirelessClients.Text = LocalizationService.Format("Str_WirelessClientsFmt", _host.WirelessPanelClients);
+            if (TxtMqttStatus != null)
+                TxtMqttStatus.Text = _host.MqttStatusText;
 
             var statuses = _host.GetStatuses();
             var activeSns = statuses.Select(s => s.SerialNumber).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -1347,6 +1370,250 @@ public partial class MainWindow : Window
     {
         int removed = DisplayHost.ClearAnimCache();
         System.Windows.MessageBox.Show($"Caché .sdac limpiada ({removed} archivos eliminados).", "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private async void OnDiagnoseUsbClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var report = await Task.Run(() => _host.CollectUsbDiagnosticReport());
+            string md = UsbDiagnosticReporter.FormatMarkdown(report);
+
+            string diagDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "FoxuMarsDisplay",
+                "diagnostics");
+            Directory.CreateDirectory(diagDir);
+            string filePath = Path.Combine(diagDir, $"usb_report_{DateTime.Now:yyyyMMdd_HHmmss}.md");
+            File.WriteAllText(filePath, md, new System.Text.UTF8Encoding(false));
+
+            try { System.Windows.Clipboard.SetText(md); } catch { }
+
+            string msg = LocalizationService.Format("Str_DiagnoseUsbSavedFmt", filePath, report.DisplayAndCandidateDevices.Count);
+            var answer = System.Windows.MessageBox.Show(
+                msg,
+                LocalizationService.T("Str_DiagnoseUsbTitle"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Information);
+
+            if (answer == MessageBoxResult.Yes)
+            {
+                string url = UsbDiagnosticReporter.BuildGitHubIssueUrl(report);
+                Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, LocalizationService.T("Str_DiagnoseUsbTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void LoadGameProfilesUi()
+    {
+        if (CmbGameScreen == null) return;
+        string? prev = CmbGameScreen.SelectedItem as string;
+        CmbGameScreen.Items.Clear();
+        foreach (var prof in _host.Config.Screens)
+            CmbGameScreen.Items.Add(prof.SerialNumber);
+
+        if (CmbGameScreen.Items.Count > 0)
+        {
+            if (prev != null && CmbGameScreen.Items.Contains(prev))
+                CmbGameScreen.SelectedItem = prev;
+            else
+                CmbGameScreen.SelectedIndex = 0;
+        }
+        RefreshSelectedGameProfileUi();
+    }
+
+    private void RefreshSelectedGameProfileUi()
+    {
+        if (CmbGameScreen?.SelectedItem is not string sn) return;
+        var profile = FoxuDisplayConfigStore.FindProfile(_host.Config, sn);
+        if (profile is null) return;
+
+        ChkAutoSwitchGame.IsChecked = profile.AutoSwitchOnGame;
+        TxtGameFallbackTheme.Text = profile.GameModeThemePath ?? string.Empty;
+        LstGameRules.Items.Clear();
+        foreach (var rule in profile.GameThemeRules)
+            LstGameRules.Items.Add($"{rule.ProcessName} -> {Path.GetFileName(rule.ThemePath)}");
+    }
+
+    private void OnGameScreenSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        RefreshSelectedGameProfileUi();
+    }
+
+    private void OnGameAutoSwitchChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing || CmbGameScreen?.SelectedItem is not string sn) return;
+        _host.SetAutoSwitchOnGame(sn, ChkAutoSwitchGame.IsChecked == true);
+    }
+
+    private void OnPickGameFallbackThemeClick(object sender, RoutedEventArgs e)
+    {
+        if (CmbGameScreen?.SelectedItem is not string sn) return;
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Themes (*.smtheme;*.photo)|*.smtheme;*.photo|All files|*.*" };
+        if (dlg.ShowDialog() == true)
+        {
+            TxtGameFallbackTheme.Text = dlg.FileName;
+            _host.SetAutoSwitchOnGame(sn, ChkAutoSwitchGame.IsChecked == true, dlg.FileName);
+        }
+    }
+
+    private void OnPickGameRuleThemeClick(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Themes (*.smtheme;*.photo)|*.smtheme;*.photo|All files|*.*" };
+        if (dlg.ShowDialog() == true)
+            TxtGameRuleTheme.Text = dlg.FileName;
+    }
+
+    private void OnAddGameRuleClick(object sender, RoutedEventArgs e)
+    {
+        if (CmbGameScreen?.SelectedItem is not string sn) return;
+        string proc = TxtGameProcName.Text ?? string.Empty;
+        string theme = TxtGameRuleTheme.Text ?? string.Empty;
+        if (_host.UpsertGameThemeRule(sn, proc, theme, enabled: true))
+        {
+            TxtGameProcName.Text = string.Empty;
+            TxtGameRuleTheme.Text = string.Empty;
+            RefreshSelectedGameProfileUi();
+        }
+    }
+
+    private void OnRemoveGameRuleClick(object sender, RoutedEventArgs e)
+    {
+        if (CmbGameScreen?.SelectedItem is not string sn) return;
+        if (LstGameRules.SelectedItem is not string selected) return;
+        int arrow = selected.IndexOf(" -> ", StringComparison.Ordinal);
+        string proc = arrow > 0 ? selected[..arrow] : selected;
+        if (_host.RemoveGameThemeRule(sn, proc))
+            RefreshSelectedGameProfileUi();
+    }
+
+    private void LoadWirelessPanelUi()
+    {
+        if (ChkWirelessPanel == null) return;
+        ChkWirelessPanel.IsChecked = _host.Config.WirelessPanelEnabled;
+        TxtWirelessPort.Text = Math.Clamp(_host.Config.WirelessPanelPort, 1024, 65535).ToString();
+
+        string resTag = $"{_host.Config.WirelessPanelWidth}x{_host.Config.WirelessPanelHeight}";
+        bool matched = false;
+        foreach (ComboBoxItem item in CmbWirelessRes.Items)
+        {
+            if ((item.Tag as string)?.Equals(resTag, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                CmbWirelessRes.SelectedItem = item;
+                matched = true;
+                break;
+            }
+        }
+        if (!matched && CmbWirelessRes.Items.Count > 0)
+            CmbWirelessRes.SelectedIndex = 0;
+
+        RefreshWirelessQrDisplay();
+    }
+
+    private void RefreshWirelessQrDisplay()
+    {
+        if (TxtWirelessUrl == null || ImgWirelessQr == null) return;
+        TxtWirelessUrl.Text = _host.WirelessPanelUrl;
+        TxtWirelessClients.Text = LocalizationService.Format("Str_WirelessClientsFmt", _host.WirelessPanelClients);
+        try
+        {
+            byte[] png = _host.GetWirelessPanelQrPngBytes(pixelsPerModule: 5);
+            using var ms = new MemoryStream(png);
+            var bmp = new BitmapImage();
+            bmp.BeginInit();
+            bmp.CacheOption = BitmapCacheOption.OnLoad;
+            bmp.StreamSource = ms;
+            bmp.EndInit();
+            bmp.Freeze();
+            ImgWirelessQr.Source = bmp;
+        }
+        catch
+        {
+            ImgWirelessQr.Source = null;
+        }
+    }
+
+    private (int W, int H) ParseSelectedWirelessResolution()
+    {
+        if (CmbWirelessRes?.SelectedItem is ComboBoxItem item && item.Tag is string tag)
+        {
+            var parts = tag.Split('x');
+            if (parts.Length == 2 && int.TryParse(parts[0], out int w) && int.TryParse(parts[1], out int h))
+                return (w, h);
+        }
+        return (480, 800);
+    }
+
+    private void OnWirelessPanelChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing) return;
+        int port = int.TryParse(TxtWirelessPort.Text, out int p) ? p : _host.Config.WirelessPanelPort;
+        var (w, h) = ParseSelectedWirelessResolution();
+        _host.ConfigureWirelessPanel(ChkWirelessPanel.IsChecked == true, port, w, h, _host.Config.WirelessPanelFps);
+        RefreshWirelessQrDisplay();
+    }
+
+    private void OnWirelessPanelSettingsChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || ChkWirelessPanel == null) return;
+        int port = int.TryParse(TxtWirelessPort.Text, out int p) ? p : _host.Config.WirelessPanelPort;
+        var (w, h) = ParseSelectedWirelessResolution();
+        _host.ConfigureWirelessPanel(ChkWirelessPanel.IsChecked == true, port, w, h, _host.Config.WirelessPanelFps);
+        RefreshWirelessQrDisplay();
+    }
+
+    private void OnPickWirelessThemeClick(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Themes (*.smtheme;*.photo)|*.smtheme;*.photo|All files|*.*" };
+        if (dlg.ShowDialog() == true)
+        {
+            int port = int.TryParse(TxtWirelessPort.Text, out int p) ? p : _host.Config.WirelessPanelPort;
+            var (w, h) = ParseSelectedWirelessResolution();
+            _host.ConfigureWirelessPanel(ChkWirelessPanel.IsChecked == true, port, w, h, _host.Config.WirelessPanelFps, dlg.FileName);
+            RefreshWirelessQrDisplay();
+        }
+    }
+
+    private void OnRegenWirelessTokenClick(object sender, RoutedEventArgs e)
+    {
+        _host.RegenerateWirelessPanelToken();
+        RefreshWirelessQrDisplay();
+    }
+
+    private void LoadMqttUi()
+    {
+        if (ChkMqttEnabled == null) return;
+        ChkMqttEnabled.IsChecked = _host.Config.HomeAssistantMqttEnabled;
+        TxtMqttHost.Text = _host.Config.MqttHost;
+        TxtMqttPort.Text = Math.Clamp(_host.Config.MqttPort, 1, 65535).ToString();
+        ChkMqttTls.IsChecked = _host.Config.MqttUseTls;
+        TxtMqttUser.Text = _host.Config.MqttUsername;
+        PwdMqttPass.Password = _host.Config.MqttPassword;
+        TxtMqttInterval.Text = Math.Clamp(_host.Config.MqttPublishIntervalSec, 2, 3600).ToString();
+        ChkMqttDiscovery.IsChecked = _host.Config.MqttDiscoveryEnabled;
+        TxtMqttStatus.Text = _host.MqttStatusText;
+    }
+
+    private void OnSaveMqttClick(object sender, RoutedEventArgs e)
+    {
+        int port = int.TryParse(TxtMqttPort.Text, out int p) ? p : 1883;
+        int interval = int.TryParse(TxtMqttInterval.Text, out int iv) ? iv : 10;
+        _host.ConfigureHomeAssistantMqtt(
+            ChkMqttEnabled.IsChecked == true,
+            TxtMqttHost.Text,
+            port,
+            ChkMqttTls.IsChecked == true,
+            TxtMqttUser.Text,
+            PwdMqttPass.Password,
+            ChkMqttDiscovery.IsChecked == true,
+            _host.Config.MqttDiscoveryPrefix,
+            interval);
+        TxtMqttStatus.Text = _host.MqttStatusText;
     }
 
     private void OnKillSoeyiClick(object sender, RoutedEventArgs e)

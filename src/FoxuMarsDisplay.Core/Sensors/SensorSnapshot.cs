@@ -2,6 +2,18 @@ using System.Globalization;
 
 namespace FoxuMarsDisplay.Core.Sensors;
 
+public sealed record GpuSensorReading(
+    string Name,
+    double Temp,
+    double Usage,
+    double FrequencyMhz,
+    double PowerW,
+    double MemoryLoad,
+    double MemoryFreqMhz,
+    double MemoryUsedGb,
+    double MemoryTotalGb,
+    double FanPct);
+
 public sealed class SensorSnapshot
 {
     public double CpuTemp { get; init; }
@@ -10,6 +22,7 @@ public sealed class SensorSnapshot
     public double CpuPowerW { get; init; }
     public double CpuVoltageV { get; init; }
 
+    public string GpuName { get; init; } = string.Empty;
     public double GpuTemp { get; init; }
     public double GpuUsage { get; init; }
     public double GpuFrequencyMhz { get; init; }
@@ -19,6 +32,7 @@ public sealed class SensorSnapshot
     public double GpuMemoryUsedGb { get; init; }
     public double GpuMemoryTotalGb { get; init; }
     public double GpuFanPct { get; init; }
+    public IReadOnlyList<GpuSensorReading> AdditionalGpus { get; init; } = [];
 
     public double MemoryUsagePct { get; init; }
     public double MemoryUsedGb { get; init; }
@@ -147,8 +161,58 @@ public sealed class SensorSnapshot
             "AI_GEMINI" => AiGeminiPct,
             "AI_TASKS" => AiActiveTasks,
             "REFRESHRATE" => 60,
+            _ => TryGetIndexedGpuNumericValue(key, out double gpuNVal) ? gpuNVal : 0
+        };
+    }
+
+    private bool TryGetIndexedGpuNumericValue(string upperKey, out double value)
+    {
+        value = 0;
+        if (!TryParseIndexedGpuKey(upperKey, out int gpuIndex, out string metric))
+            return false;
+
+        int listIdx = gpuIndex - 2;
+        if (listIdx < 0 || listIdx >= AdditionalGpus.Count)
+            return false;
+
+        var g = AdditionalGpus[listIdx];
+        value = metric switch
+        {
+            "T" or "TEMP" or "TEMPERATURE" => g.Temp,
+            "USAGE" or "PERCENTAGE" or "LOAD" => g.Usage,
+            "FREQ" or "FREQUENCY" or "CLOCK" => g.FrequencyMhz,
+            "POWER" or "TEC" => g.PowerW,
+            "MEMLOAD" or "MEMORYLOAD" or "MEMORYPERCENT" or "VRAM" or "MEMORY" => g.MemoryLoad,
+            "MEMFREQ" or "MEMORYFREQ" or "MEMORYFREQUENCY" or "VRAMFREQ" => g.MemoryFreqMhz,
+            "MEMUSED" or "MEMORYUSED" or "VRAMUSED" => g.MemoryUsedGb,
+            "MEMTOTAL" or "MEMORYTOTAL" or "VRAMTOTAL" => g.MemoryTotalGb,
+            "FAN" or "FANSPEED" => g.FanPct,
             _ => 0
         };
+        return true;
+    }
+
+    public static bool TryParseIndexedGpuKey(string upperKey, out int gpuIndex, out string normalizedMetric)
+    {
+        gpuIndex = 0;
+        normalizedMetric = string.Empty;
+        if (upperKey.Length < 5 || !upperKey.StartsWith("GPU", StringComparison.Ordinal))
+            return false;
+
+        int pos = 3;
+        int start = pos;
+        while (pos < upperKey.Length && char.IsDigit(upperKey[pos]))
+            pos++;
+        if (pos == start || !int.TryParse(upperKey.AsSpan(start, pos - start), out gpuIndex) || gpuIndex < 2)
+            return false;
+
+        string rest = upperKey[pos..].TrimStart('.', '_');
+        if (string.IsNullOrEmpty(rest))
+            return false;
+
+        normalizedMetric = rest.Replace("_", string.Empty, StringComparison.Ordinal)
+                               .Replace(".", string.Empty, StringComparison.Ordinal);
+        return true;
     }
 
     public string FormatValue(string? rawKey, string? unit)
@@ -186,6 +250,19 @@ public sealed class SensorSnapshot
 
         if (text != null)
             return text;
+
+        if (TryParseIndexedGpuKey(upper, out int gpuIdx, out string gpuMetric))
+        {
+            int listIdx = gpuIdx - 2;
+            if (gpuMetric == "NAME")
+                return listIdx >= 0 && listIdx < AdditionalGpus.Count ? AdditionalGpus[listIdx].Name : string.Empty;
+
+            double gVal = GetNumericValue(key);
+            string gNum = gpuMetric is "MEMUSED" or "MEMORYUSED" or "VRAMUSED" or "MEMTOTAL" or "MEMORYTOTAL" or "VRAMTOTAL"
+                ? gVal.ToString("0.0", CultureInfo.InvariantCulture)
+                : Math.Round(gVal).ToString("0", CultureInfo.InvariantCulture);
+            return string.IsNullOrEmpty(suffix) ? gNum : $"{gNum}{suffix}";
+        }
 
         double val = GetNumericValue(key);
         string numStr = upper switch

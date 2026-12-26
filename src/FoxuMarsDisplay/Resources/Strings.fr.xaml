@@ -127,4 +127,39 @@ Appliquer quand même ?</sys:String>
     <sys:String x:Key="Str_TrayOpen">Ouvrir FoxuMarsDisplay</sys:String>
     <sys:String x:Key="Str_TrayClearCache">Vider le cache .sdac</sys:String>
     <sys:String x:Key="Str_TrayExit">Quitter</sys:String>
+
+    <sys:String x:Key="Str_DiagnoseUsb">🩺 Diagnostiquer USB</sys:String>
+    <sys:String x:Key="Str_DiagnoseUsbTitle">Rapport de diagnostic USB</sys:String>
+    <sys:String x:Key="Str_DiagnoseUsbSavedFmt">Rapport en lecture seule enregistré et copié :
+{0}
+
+Appareils détectés : {1}
+
+Ouvrir une issue GitHub pré-remplie ?</sys:String>
+    <sys:String x:Key="Str_GameProfilesTitle">🎮 Thèmes automatiques par jeu</sys:String>
+    <sys:String x:Key="Str_GameAutoEnable">Activer le changement de thème automatique en jeu</sys:String>
+    <sys:String x:Key="Str_GameFallbackLabel">Thème par défaut :</sys:String>
+    <sys:String x:Key="Str_GameProcLabel">Processus (.exe) :</sys:String>
+    <sys:String x:Key="Str_GameAddRule">+ Ajouter</sys:String>
+    <sys:String x:Key="Str_GameRemoveRule">Supprimer</sys:String>
+    <sys:String x:Key="Str_GamePickTheme">Parcourir...</sys:String>
+    <sys:String x:Key="Str_WirelessPanelTitle">📱 Écran secondaire téléphone / tablette (QR)</sys:String>
+    <sys:String x:Key="Str_WirelessPanelEnable">Activer le serveur d'écran sans fil (LAN)</sys:String>
+    <sys:String x:Key="Str_WirelessPortLabel">Port :</sys:String>
+    <sys:String x:Key="Str_WirelessResLabel">Résolution :</sys:String>
+    <sys:String x:Key="Str_WirelessRegenToken">↻ Nouveau jeton</sys:String>
+    <sys:String x:Key="Str_WirelessScanHint">Scannez sur le même réseau Wi-Fi. Aucune application requise.</sys:String>
+    <sys:String x:Key="Str_WirelessClientsFmt">Appareils connectés : {0}</sys:String>
+    <sys:String x:Key="Str_MqttTitle">🏠 Home Assistant (MQTT Auto-Discovery)</sys:String>
+    <sys:String x:Key="Str_MqttEnable">Publier la télémétrie vers le broker MQTT</sys:String>
+    <sys:String x:Key="Str_MqttHostLabel">Serveur :</sys:String>
+    <sys:String x:Key="Str_MqttPortLabel">Port :</sys:String>
+    <sys:String x:Key="Str_MqttTls">Utiliser TLS</sys:String>
+    <sys:String x:Key="Str_MqttIntervalLabel">Intervalle (s) :</sys:String>
+    <sys:String x:Key="Str_MqttUserLabel">Utilisateur :</sys:String>
+    <sys:String x:Key="Str_MqttPassLabel">Mot de passe :</sys:String>
+    <sys:String x:Key="Str_MqttDiscovery">Activer la découverte auto Home Assistant</sys:String>
+    <sys:String x:Key="Str_MqttSaveBtn">Appliquer MQTT</sys:String>
+    <sys:String x:Key="Str_TelFpsFmt">FPS : {0:F0}</sys:String>
+    <sys:String x:Key="Str_TelGpu2Fmt">Charge : {0:F0}% | Puissance : {1:F1} W | VRAM : {2:F0}%</sys:String>
 </ResourceDictionary>

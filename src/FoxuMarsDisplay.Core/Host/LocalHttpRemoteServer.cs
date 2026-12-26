@@ -111,6 +111,13 @@ public sealed class LocalHttpRemoteServer : IDisposable
             var resp = ctx.Response;
             string path = req.Url?.AbsolutePath ?? "/";
 
+            if (path.Equals("/favicon.ico", StringComparison.OrdinalIgnoreCase))
+            {
+                resp.StatusCode = 204;
+                resp.Close();
+                return;
+            }
+
             if (path.Equals("/", StringComparison.Ordinal) && req.HttpMethod.Equals("GET", StringComparison.OrdinalIgnoreCase))
             {
                 await WriteResponseAsync(resp, 200, "text/html; charset=utf-8", BuildDashboardHtml()).ConfigureAwait(false);
@@ -133,6 +140,15 @@ public sealed class LocalHttpRemoteServer : IDisposable
                     sensors = _getSensors()
                 };
                 await WriteResponseAsync(resp, 200, "application/json; charset=utf-8", JsonSerializer.Serialize(payload, JsonOpts)).ConfigureAwait(false);
+                return;
+            }
+
+            if (path.Equals("/api/homeassistant", StringComparison.OrdinalIgnoreCase) && req.HttpMethod.Equals("GET", StringComparison.OrdinalIgnoreCase))
+            {
+                string haJson = HomeAssistantMqttPublisher.BuildStatePayloadJson(
+                    _getSensors(),
+                    _getScreens().Count(s => s.IsEnabled));
+                await WriteResponseAsync(resp, 200, "application/json; charset=utf-8", haJson).ConfigureAwait(false);
                 return;
             }
 

@@ -98,7 +98,10 @@
                         <StackPanel>
                             <DockPanel Margin="0,0,0,14">
                                 <TextBlock Text="{DynamicResource Str_ScreensTitle}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
-                                <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource Str_Refresh}" Style="{StaticResource CyberButton}" Click="OnRefreshScreensClick" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button x:Name="BtnDiagnoseUsbTop" Content="{DynamicResource Str_DiagnoseUsb}" Style="{StaticResource CyberButton}" Margin="0,0,8,0" Click="OnDiagnoseUsbClick" />
+                                    <Button Content="{DynamicResource Str_Refresh}" Style="{StaticResource CyberButton}" Click="OnRefreshScreensClick" />
+                                </StackPanel>
                             </DockPanel>
 
                             <ItemsControl x:Name="ScreensList">
@@ -416,6 +419,14 @@
                                         <TextBlock Text="GPU (NVML)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource SolarGold}" />
                                         <TextBlock x:Name="TxtTelGpuTemp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" />
                                         <TextBlock x:Name="TxtTelGpuSub" Text="Uso: --% | Potencia: -- W" FontSize="12" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock x:Name="TxtTelFps" Text="FPS: --" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="CardGpu2" Visibility="Collapsed" Width="260" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,12,12">
+                                    <StackPanel>
+                                        <TextBlock x:Name="TxtTelGpu2Title" Text="GPU 2" FontSize="12" FontWeight="Bold" Foreground="{StaticResource SolarGold}" />
+                                        <TextBlock x:Name="TxtTelGpu2Temp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" />
+                                        <TextBlock x:Name="TxtTelGpu2Sub" Text="Uso: --% | Potencia: -- W | VRAM: --%" FontSize="12" Foreground="{StaticResource TextMuted}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Width="260" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,12,12">
@@ -500,7 +511,120 @@
                                         <Button x:Name="BtnOpenHttpRemote" DockPanel.Dock="Right" Content="{DynamicResource Str_HttpRemoteOpen}" Style="{StaticResource CyberButton}" Padding="10,4" HorizontalAlignment="Right" Click="OnOpenHttpRemoteClick" />
                                     </DockPanel>
 
+                                    <Border Background="#120F1B" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Str_GameProfilesTitle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <ComboBox x:Name="CmbGameScreen" Margin="0,0,0,6" SelectionChanged="OnGameScreenSelectionChanged" />
+                                            <CheckBox x:Name="ChkAutoSwitchGame" Content="{DynamicResource Str_GameAutoEnable}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,6" Click="OnGameAutoSwitchChanged" />
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{DynamicResource Str_GameFallbackLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,8,0" />
+                                                <TextBox x:Name="TxtGameFallbackTheme" Grid.Column="1" Padding="6,4" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" IsReadOnly="True" />
+                                                <Button Grid.Column="2" Content="{DynamicResource Str_GamePickTheme}" Style="{StaticResource CyberButton}" Padding="8,4" Margin="6,0,0,0" Click="OnPickGameFallbackThemeClick" />
+                                            </Grid>
+                                            <ListBox x:Name="LstGameRules" Height="76" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" Margin="0,0,0,6" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="120" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBox x:Name="TxtGameProcName" Padding="6,4" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" ToolTip="{DynamicResource Str_GameProcLabel}" />
+                                                <TextBox x:Name="TxtGameRuleTheme" Grid.Column="1" Padding="6,4" Margin="6,0,0,0" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" IsReadOnly="True" />
+                                                <Button Grid.Column="2" Content="{DynamicResource Str_GamePickTheme}" Style="{StaticResource CyberButton}" Padding="8,4" Margin="6,0,0,0" Click="OnPickGameRuleThemeClick" />
+                                                <Button Grid.Column="3" Content="{DynamicResource Str_GameAddRule}" Style="{StaticResource AccentButton}" Padding="8,4" Margin="6,0,0,0" Click="OnAddGameRuleClick" />
+                                                <Button Grid.Column="4" Content="{DynamicResource Str_GameRemoveRule}" Style="{StaticResource CyberButton}" Padding="8,4" Margin="6,0,0,0" Click="OnRemoveGameRuleClick" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#120F1B" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Str_WirelessPanelTitle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <CheckBox x:Name="ChkWirelessPanel" Content="{DynamicResource Str_WirelessPanelEnable}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" Click="OnWirelessPanelChanged" />
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Margin="0,0,12,0">
+                                                    <WrapPanel Margin="0,0,0,6">
+                                                        <TextBlock Text="{DynamicResource Str_WirelessPortLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
+                                                        <TextBox x:Name="TxtWirelessPort" Width="72" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" Margin="0,0,10,0" />
+                                                        <TextBlock Text="{DynamicResource Str_WirelessResLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
+                                                        <ComboBox x:Name="CmbWirelessRes" Width="116" SelectionChanged="OnWirelessPanelSettingsChanged">
+                                                            <ComboBoxItem Tag="480x800" Content="480x800" />
+                                                            <ComboBoxItem Tag="800x480" Content="800x480" />
+                                                            <ComboBoxItem Tag="360x960" Content="360x960" />
+                                                            <ComboBoxItem Tag="480x480" Content="480x480" />
+                                                            <ComboBoxItem Tag="1024x600" Content="1024x600" />
+                                                        </ComboBox>
+                                                    </WrapPanel>
+                                                    <WrapPanel Margin="0,0,0,6">
+                                                        <Button Content="{DynamicResource Str_GamePickTheme}" Style="{StaticResource CyberButton}" Padding="8,4" Margin="0,0,6,0" Click="OnPickWirelessThemeClick" />
+                                                        <Button Content="{DynamicResource Str_WirelessRegenToken}" Style="{StaticResource CyberButton}" Padding="8,4" Click="OnRegenWirelessTokenClick" />
+                                                    </WrapPanel>
+                                                    <TextBlock x:Name="TxtWirelessUrl" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                                    <TextBlock x:Name="TxtWirelessClients" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4" />
+                                                    <TextBlock Text="{DynamicResource Str_WirelessScanHint}" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <Border Grid.Column="1" Background="White" CornerRadius="6" Padding="6" Width="132" Height="132" VerticalAlignment="Top">
+                                                    <Image x:Name="ImgWirelessQr" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#120F1B" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Str_MqttTitle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <CheckBox x:Name="ChkMqttEnabled" Content="{DynamicResource Str_MqttEnable}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,6" />
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="70" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{DynamicResource Str_MqttHostLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
+                                                <TextBox x:Name="TxtMqttHost" Grid.Column="1" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
+                                                <TextBlock Grid.Column="2" Text="{DynamicResource Str_MqttPortLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
+                                                <TextBox x:Name="TxtMqttPort" Grid.Column="3" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
+                                                <CheckBox x:Name="ChkMqttTls" Grid.Column="4" Content="{DynamicResource Str_MqttTls}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" Margin="8,0,0,0" />
+                                            </Grid>
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="52" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{DynamicResource Str_MqttUserLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
+                                                <TextBox x:Name="TxtMqttUser" Grid.Column="1" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
+                                                <TextBlock Grid.Column="2" Text="{DynamicResource Str_MqttPassLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
+                                                <PasswordBox x:Name="PwdMqttPass" Grid.Column="3" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
+                                                <TextBlock Grid.Column="4" Text="{DynamicResource Str_MqttIntervalLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
+                                                <TextBox x:Name="TxtMqttInterval" Grid.Column="5" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
+                                            </Grid>
+                                            <DockPanel Margin="0,0,0,4">
+                                                <CheckBox x:Name="ChkMqttDiscovery" Content="{DynamicResource Str_MqttDiscovery}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" />
+                                                <Button x:Name="BtnSaveMqtt" DockPanel.Dock="Right" Content="{DynamicResource Str_MqttSaveBtn}" Style="{StaticResource AccentButton}" Padding="10,4" HorizontalAlignment="Right" Click="OnSaveMqttClick" />
+                                            </DockPanel>
+                                            <TextBlock x:Name="TxtMqttStatus" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
                                     <WrapPanel>
+                                        <Button Content="{DynamicResource Str_DiagnoseUsb}" Style="{StaticResource CyberButton}" Margin="0,0,10,8" Click="OnDiagnoseUsbClick" />
                                         <Button Content="{DynamicResource Str_ClearCache}" Style="{StaticResource CyberButton}" Margin="0,0,10,8" Click="OnClearCacheClick" />
                                         <Button Content="{DynamicResource Str_KillSoeyi}" Style="{StaticResource AccentButton}" Margin="0,0,10,8" Click="OnKillSoeyiClick" />
                                         <Button x:Name="BtnCheckUpdates" Content="{DynamicResource Str_CheckUpdates}" Style="{StaticResource CyberButton}" Margin="0,0,0,8" Click="OnCheckUpdatesClick" />

@@ -127,4 +127,39 @@ Apply anyway?</sys:String>
     <sys:String x:Key="Str_TrayOpen">Open FoxuMarsDisplay</sys:String>
     <sys:String x:Key="Str_TrayClearCache">Clear .sdac Cache</sys:String>
     <sys:String x:Key="Str_TrayExit">Exit</sys:String>
+
+    <sys:String x:Key="Str_DiagnoseUsb">🩺 Diagnose USB</sys:String>
+    <sys:String x:Key="Str_DiagnoseUsbTitle">USB Diagnostic Report</sys:String>
+    <sys:String x:Key="Str_DiagnoseUsbSavedFmt">Read-only report saved and copied to clipboard:
+{0}
+
+Devices found: {1}
+
+Open a prefilled GitHub issue now?</sys:String>
+    <sys:String x:Key="Str_GameProfilesTitle">🎮 Per-Game Theme Profiles</sys:String>
+    <sys:String x:Key="Str_GameAutoEnable">Enable automatic theme switching for games</sys:String>
+    <sys:String x:Key="Str_GameFallbackLabel">Fallback theme:</sys:String>
+    <sys:String x:Key="Str_GameProcLabel">Process (.exe):</sys:String>
+    <sys:String x:Key="Str_GameAddRule">+ Add Rule</sys:String>
+    <sys:String x:Key="Str_GameRemoveRule">Remove</sys:String>
+    <sys:String x:Key="Str_GamePickTheme">Browse...</sys:String>
+    <sys:String x:Key="Str_WirelessPanelTitle">📱 Phone / Tablet Secondary Display (QR)</sys:String>
+    <sys:String x:Key="Str_WirelessPanelEnable">Enable wireless browser display server (LAN)</sys:String>
+    <sys:String x:Key="Str_WirelessPortLabel">Port:</sys:String>
+    <sys:String x:Key="Str_WirelessResLabel">Resolution:</sys:String>
+    <sys:String x:Key="Str_WirelessRegenToken">↻ New Token</sys:String>
+    <sys:String x:Key="Str_WirelessScanHint">Scan with your phone or tablet on the same Wi-Fi network. No app install required.</sys:String>
+    <sys:String x:Key="Str_WirelessClientsFmt">Connected viewers: {0}</sys:String>
+    <sys:String x:Key="Str_MqttTitle">🏠 Home Assistant (MQTT Auto-Discovery)</sys:String>
+    <sys:String x:Key="Str_MqttEnable">Publish telemetry to MQTT broker</sys:String>
+    <sys:String x:Key="Str_MqttHostLabel">Broker:</sys:String>
+    <sys:String x:Key="Str_MqttPortLabel">Port:</sys:String>
+    <sys:String x:Key="Str_MqttTls">Use TLS</sys:String>
+    <sys:String x:Key="Str_MqttIntervalLabel">Interval (s):</sys:String>
+    <sys:String x:Key="Str_MqttUserLabel">User:</sys:String>
+    <sys:String x:Key="Str_MqttPassLabel">Password:</sys:String>
+    <sys:String x:Key="Str_MqttDiscovery">Enable Home Assistant auto-discovery</sys:String>
+    <sys:String x:Key="Str_MqttSaveBtn">Apply MQTT</sys:String>
+    <sys:String x:Key="Str_TelFpsFmt">FPS: {0:F0}</sys:String>
+    <sys:String x:Key="Str_TelGpu2Fmt">Load: {0:F0}% | Power: {1:F1} W | VRAM: {2:F0}%</sys:String>
 </ResourceDictionary>

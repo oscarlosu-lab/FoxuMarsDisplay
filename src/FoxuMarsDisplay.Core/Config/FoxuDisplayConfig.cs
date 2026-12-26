@@ -19,11 +19,35 @@ public sealed class FoxuDisplayConfig
     public bool HttpRemoteEnabled { get; set; } = false;
     public int HttpRemotePort { get; set; } = 47821;
     public string HttpRemoteToken { get; set; } = string.Empty;
+    public bool WirelessPanelEnabled { get; set; } = false;
+    public int WirelessPanelPort { get; set; } = 47822;
+    public string WirelessPanelToken { get; set; } = string.Empty;
+    public int WirelessPanelWidth { get; set; } = 480;
+    public int WirelessPanelHeight { get; set; } = 800;
+    public int WirelessPanelFps { get; set; } = 12;
+    public string WirelessPanelThemePath { get; set; } = string.Empty;
+    public bool HomeAssistantMqttEnabled { get; set; } = false;
+    public string MqttHost { get; set; } = string.Empty;
+    public int MqttPort { get; set; } = 1883;
+    public bool MqttUseTls { get; set; } = false;
+    public string MqttUsername { get; set; } = string.Empty;
+    public string MqttPassword { get; set; } = string.Empty;
+    public string MqttTopicPrefix { get; set; } = string.Empty;
+    public bool MqttDiscoveryEnabled { get; set; } = true;
+    public string MqttDiscoveryPrefix { get; set; } = "homeassistant";
+    public int MqttPublishIntervalSec { get; set; } = 10;
     public string WeatherCity { get; set; } = string.Empty;
     public double? WeatherLatitude { get; set; }
     public double? WeatherLongitude { get; set; }
     public List<string> ExtraThemeFolders { get; set; } = [];
     public List<ScreenProfile> Screens { get; set; } = [];
+}
+
+public sealed class GameThemeRule
+{
+    public string ProcessName { get; set; } = string.Empty;
+    public string ThemePath { get; set; } = string.Empty;
+    public bool Enabled { get; set; } = true;
 }
 
 public sealed class ScreenProfile
@@ -43,6 +67,7 @@ public sealed class ScreenProfile
     public bool AutoSwitchOnGame { get; set; } = false;
     public string? GameModeThemePath { get; set; }
     public List<string> GameProcessNames { get; set; } = [];
+    public List<GameThemeRule> GameThemeRules { get; set; } = [];
     public int IdleTimeoutSec { get; set; } = 0;
     public string? IdleScreensaverThemePath { get; set; }
 }
@@ -77,6 +102,12 @@ public sealed class FoxuDisplayConfigStore
                 {
                     cfg.Screens ??= [];
                     cfg.ExtraThemeFolders ??= [];
+                    foreach (var s in cfg.Screens)
+                    {
+                        s.GameThemeRules ??= [];
+                        s.GameProcessNames ??= [];
+                        s.SlideshowThemes ??= [];
+                    }
                     return cfg;
                 }
             }

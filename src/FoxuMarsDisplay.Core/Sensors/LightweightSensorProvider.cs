@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text;
+using FoxuMarsDisplay.Core.Host;
 using LibreHardwareMonitor.Hardware;
 
 namespace FoxuMarsDisplay.Core.Sensors;
@@ -15,7 +18,7 @@ public sealed class LightweightSensorProvider : IDisposable
 {
     private Computer? _computer;
     private bool _nvmlAvailable;
-    private IntPtr _nvmlDevice;
+    private readonly List<(IntPtr Handle, string Name)> _nvmlDevices = [];
     private CancellationTokenSource? _cts;
     private Task? _pollTask;
     private SensorSnapshot _current = new();
@@ -34,6 +37,7 @@ public sealed class LightweightSensorProvider : IDisposable
     private readonly WasapiLoopbackFftProvider _fftProvider = new();
     private readonly MediaArtAndLyricsProvider _mediaArtLyrics = new();
     private readonly AiQuotaSensorProvider _aiQuota = new();
+    private readonly LightweightFpsProvider _fpsProvider = new();
     private volatile bool _disposed;
 
     public SensorSnapshot Current => Volatile.Read(ref _current);
@@ -55,6 +59,7 @@ public sealed class LightweightSensorProvider : IDisposable
         InitNvml();
         InitLhm();
         _fftProvider.Start();
+        _fpsProvider.Start(enableEtw: IsCurrentProcessElevated());
         SampleNetworkDelta(out _, out _); // Prime baseline
         SampleOnce();
 
@@ -81,15 +86,36 @@ public sealed class LightweightSensorProvider : IDisposable
     {
         try
         {
-            if (NvmlNative.nvmlInit_v2() == 0 &&
-                NvmlNative.nvmlDeviceGetHandleByIndex_v2(0, out _nvmlDevice) == 0)
+            _nvmlDevices.Clear();
+            if (NvmlNative.nvmlInit_v2() == 0)
             {
                 _nvmlAvailable = true;
+                uint count = 1;
+                if (NvmlNative.nvmlDeviceGetCount_v2(out uint detected) == 0 && detected > 0)
+                    count = Math.Min(detected, 4u);
+
+                var nameBuf = new byte[96];
+                for (uint i = 0; i < count; i++)
+                {
+                    if (NvmlNative.nvmlDeviceGetHandleByIndex_v2(i, out IntPtr dev) == 0 && dev != IntPtr.Zero)
+                    {
+                        string name = $"NVIDIA GPU {i + 1}";
+                        if (NvmlNative.nvmlDeviceGetName(dev, nameBuf, (uint)nameBuf.Length) == 0)
+                        {
+                            int nul = Array.IndexOf(nameBuf, (byte)0);
+                            string parsed = Encoding.UTF8.GetString(nameBuf, 0, nul >= 0 ? nul : nameBuf.Length).Trim();
+                            if (!string.IsNullOrEmpty(parsed))
+                                name = parsed;
+                        }
+                        _nvmlDevices.Add((dev, name));
+                    }
+                }
             }
         }
         catch
         {
             _nvmlAvailable = false;
+            _nvmlDevices.Clear();
         }
     }
 
@@ -101,7 +127,7 @@ public sealed class LightweightSensorProvider : IDisposable
             {
                 IsCpuEnabled = true,
                 IsMemoryEnabled = true,
-                IsGpuEnabled = !_nvmlAvailable,
+                IsGpuEnabled = true,
                 IsMotherboardEnabled = false,
                 IsStorageEnabled = false,
                 IsNetworkEnabled = false,
@@ -131,36 +157,43 @@ public sealed class LightweightSensorProvider : IDisposable
     public void SampleOnce()
     {
         double cpuTemp = 0, cpuUsage = 0, cpuFreq = 0, cpuPower = 0, cpuVolt = 0;
-        double gpuTemp = 0, gpuUsage = 0, gpuFreq = 0, gpuPower = 0, gpuMemLoad = 0;
-        double gpuMemFreq = 0, gpuMemUsedGb = 0, gpuMemTotalGb = 0, gpuFan = 0;
         double memPct = 0, memUsedGb = 0, memFreeGb = 0, memTotalGb = 0;
+        var gpuReadings = new List<GpuSensorReading>(4);
 
-        if (_nvmlAvailable && _nvmlDevice != IntPtr.Zero)
+        if (_nvmlAvailable && _nvmlDevices.Count > 0)
         {
-            try
+            foreach (var (dev, devName) in _nvmlDevices)
             {
-                if (NvmlNative.nvmlDeviceGetTemperature(_nvmlDevice, 0, out uint t) == 0)
-                    gpuTemp = t;
-                if (NvmlNative.nvmlDeviceGetUtilizationRates(_nvmlDevice, out var util) == 0)
-                    gpuUsage = util.gpu;
-                if (NvmlNative.nvmlDeviceGetPowerUsage(_nvmlDevice, out uint mw) == 0)
-                    gpuPower = mw / 1000.0;
-                if (NvmlNative.nvmlDeviceGetClockInfo(_nvmlDevice, 0, out uint mhz) == 0)
-                    gpuFreq = mhz;
-                if (NvmlNative.nvmlDeviceGetClockInfo(_nvmlDevice, 2, out uint memMhz) == 0)
-                    gpuMemFreq = memMhz;
-                if (NvmlNative.nvmlDeviceGetMemoryInfo(_nvmlDevice, out var mem) == 0 && mem.total > 0)
+                double gTemp = 0, gUsage = 0, gFreq = 0, gPower = 0, gMemLoad = 0;
+                double gMemFreq = 0, gMemUsedGb = 0, gMemTotalGb = 0, gFan = 0;
+                try
                 {
-                    gpuMemLoad = (mem.used * 100.0) / mem.total;
-                    gpuMemUsedGb = mem.used / (1024.0 * 1024.0 * 1024.0);
-                    gpuMemTotalGb = mem.total / (1024.0 * 1024.0 * 1024.0);
+                    if (NvmlNative.nvmlDeviceGetTemperature(dev, 0, out uint t) == 0)
+                        gTemp = t;
+                    if (NvmlNative.nvmlDeviceGetUtilizationRates(dev, out var util) == 0)
+                        gUsage = util.gpu;
+                    if (NvmlNative.nvmlDeviceGetPowerUsage(dev, out uint mw) == 0)
+                        gPower = mw / 1000.0;
+                    if (NvmlNative.nvmlDeviceGetClockInfo(dev, 0, out uint mhz) == 0)
+                        gFreq = mhz;
+                    if (NvmlNative.nvmlDeviceGetClockInfo(dev, 2, out uint memMhz) == 0)
+                        gMemFreq = memMhz;
+                    if (NvmlNative.nvmlDeviceGetMemoryInfo(dev, out var mem) == 0 && mem.total > 0)
+                    {
+                        gMemLoad = (mem.used * 100.0) / mem.total;
+                        gMemUsedGb = mem.used / (1024.0 * 1024.0 * 1024.0);
+                        gMemTotalGb = mem.total / (1024.0 * 1024.0 * 1024.0);
+                    }
+                    if (NvmlNative.nvmlDeviceGetFanSpeed(dev, out uint fanPct) == 0)
+                        gFan = fanPct;
                 }
-                if (NvmlNative.nvmlDeviceGetFanSpeed(_nvmlDevice, out uint fanPct) == 0)
-                    gpuFan = fanPct;
-            }
-            catch
-            {
-                // Ignore transient NVML read errors.
+                catch
+                {
+                    // Ignore transient NVML read errors.
+                }
+
+                gpuReadings.Add(new GpuSensorReading(
+                    devName, gTemp, gUsage, gFreq, gPower, gMemLoad, gMemFreq, gMemUsedGb, gMemTotalGb, gFan));
             }
         }
 
@@ -235,20 +268,54 @@ public sealed class LightweightSensorProvider : IDisposable
                                 memUsedGb = s.Value.Value;
                         }
                     }
-                    else if (!_nvmlAvailable &&
-                             (hw.HardwareType == HardwareType.GpuNvidia ||
-                              hw.HardwareType == HardwareType.GpuAmd ||
-                              hw.HardwareType == HardwareType.GpuIntel))
+                    else if ((hw.HardwareType == HardwareType.GpuNvidia && _nvmlDevices.Count == 0) ||
+                             hw.HardwareType == HardwareType.GpuAmd ||
+                             hw.HardwareType == HardwareType.GpuIntel)
                     {
+                        double gTemp = 0, gUsage = 0, gFreq = 0, gPower = 0, gMemLoad = 0;
+                        double gMemFreq = 0, gMemUsedGb = 0, gMemTotalGb = 0, gFan = 0;
+
                         foreach (var s in hw.Sensors)
                         {
                             if (!s.Value.HasValue) continue;
                             float v = s.Value.Value;
-                            if (s.SensorType == SensorType.Temperature && gpuTemp == 0) gpuTemp = v;
-                            else if (s.SensorType == SensorType.Load && s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase)) gpuUsage = v;
-                            else if (s.SensorType == SensorType.Power && gpuPower == 0) gpuPower = v;
-                            else if (s.SensorType == SensorType.Clock && s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase)) gpuFreq = v;
+                            switch (s.SensorType)
+                            {
+                                case SensorType.Temperature when gTemp == 0 && v > 0:
+                                    gTemp = v;
+                                    break;
+                                case SensorType.Load when s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase):
+                                    gUsage = v;
+                                    break;
+                                case SensorType.Load when s.Name.Contains("Memory", StringComparison.OrdinalIgnoreCase):
+                                    gMemLoad = v;
+                                    break;
+                                case SensorType.Power when gPower == 0 && v > 0:
+                                    gPower = v;
+                                    break;
+                                case SensorType.Clock when s.Name.Contains("Core", StringComparison.OrdinalIgnoreCase):
+                                    gFreq = v;
+                                    break;
+                                case SensorType.Clock when s.Name.Contains("Memory", StringComparison.OrdinalIgnoreCase):
+                                    gMemFreq = v;
+                                    break;
+                                case SensorType.SmallData when s.Name.Contains("Memory Used", StringComparison.OrdinalIgnoreCase):
+                                    gMemUsedGb = v / 1024.0;
+                                    break;
+                                case SensorType.SmallData when s.Name.Contains("Memory Total", StringComparison.OrdinalIgnoreCase):
+                                    gMemTotalGb = v / 1024.0;
+                                    break;
+                                case SensorType.Control when s.Name.Contains("Fan", StringComparison.OrdinalIgnoreCase):
+                                    gFan = v;
+                                    break;
+                            }
                         }
+
+                        if (gMemLoad <= 0 && gMemTotalGb > 0)
+                            gMemLoad = Math.Clamp(gMemUsedGb * 100.0 / gMemTotalGb, 0.0, 100.0);
+
+                        gpuReadings.Add(new GpuSensorReading(
+                            hw.Name, gTemp, gUsage, gFreq, gPower, gMemLoad, gMemFreq, gMemUsedGb, gMemTotalGb, gFan));
                     }
                 }
             }
@@ -295,6 +362,13 @@ public sealed class LightweightSensorProvider : IDisposable
             audioPeak = fftPeak;
         _mediaArtLyrics.UpdateAndGet(artist, songTitle, out byte[]? albumArtBytes, out string currentLyric);
 
+        IdleDetector.GetForegroundProcessInfo(out uint fgPid, out string fgName);
+        bool isGameCandidate = fgPid > 0 && !GameProfileMatcher.IsExcludedBrowserOrShell(fgName);
+        double fps = _fpsProvider.SampleFps(fgPid, isGameCandidate);
+
+        var primaryGpu = gpuReadings.Count > 0 ? gpuReadings[0] : null;
+        var extraGpus = gpuReadings.Count > 1 ? gpuReadings.Skip(1).ToArray() : [];
+
         Volatile.Write(ref _current, new SensorSnapshot
         {
             CpuTemp = cpuTemp,
@@ -302,15 +376,18 @@ public sealed class LightweightSensorProvider : IDisposable
             CpuFrequencyMhz = cpuFreq,
             CpuPowerW = cpuPower,
             CpuVoltageV = cpuVolt,
-            GpuTemp = gpuTemp,
-            GpuUsage = gpuUsage,
-            GpuFrequencyMhz = gpuFreq,
-            GpuPowerW = gpuPower,
-            GpuMemoryLoad = gpuMemLoad,
-            GpuMemoryFreqMhz = gpuMemFreq,
-            GpuMemoryUsedGb = gpuMemUsedGb,
-            GpuMemoryTotalGb = gpuMemTotalGb,
-            GpuFanPct = gpuFan,
+            GpuName = primaryGpu?.Name ?? string.Empty,
+            GpuTemp = primaryGpu?.Temp ?? 0,
+            GpuUsage = primaryGpu?.Usage ?? 0,
+            GpuFrequencyMhz = primaryGpu?.FrequencyMhz ?? 0,
+            GpuPowerW = primaryGpu?.PowerW ?? 0,
+            GpuMemoryLoad = primaryGpu?.MemoryLoad ?? 0,
+            GpuMemoryFreqMhz = primaryGpu?.MemoryFreqMhz ?? 0,
+            GpuMemoryUsedGb = primaryGpu?.MemoryUsedGb ?? 0,
+            GpuMemoryTotalGb = primaryGpu?.MemoryTotalGb ?? 0,
+            GpuFanPct = primaryGpu?.FanPct ?? 0,
+            AdditionalGpus = extraGpus,
+            Fps = fps,
             MemoryUsagePct = memPct,
             MemoryUsedGb = memUsedGb,
             MemoryFreeGb = memFreeGb,
@@ -463,11 +540,13 @@ public sealed class LightweightSensorProvider : IDisposable
         try { _weatherAndNet.Dispose(); } catch { }
         try { _fftProvider.Dispose(); } catch { }
         try { _mediaArtLyrics.Dispose(); } catch { }
+        try { _fpsProvider.Dispose(); } catch { }
 
         if (_nvmlAvailable)
         {
             try { NvmlNative.nvmlShutdown(); } catch { }
             _nvmlAvailable = false;
+            _nvmlDevices.Clear();
         }
 
         if (_pdhQuery != IntPtr.Zero)
@@ -475,6 +554,21 @@ public sealed class LightweightSensorProvider : IDisposable
             try { PdhNative.PdhCloseQuery(_pdhQuery); } catch { }
             _pdhQuery = IntPtr.Zero;
             _pdhCounter = IntPtr.Zero;
+        }
+    }
+
+    private static bool IsCurrentProcessElevated()
+    {
+        if (!OperatingSystem.IsWindows())
+            return false;
+        try
+        {
+            using var id = WindowsIdentity.GetCurrent();
+            return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
+        }
+        catch
+        {
+            return false;
         }
     }
 
@@ -504,7 +598,13 @@ public sealed class LightweightSensorProvider : IDisposable
         public static extern int nvmlShutdown();
 
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int nvmlDeviceGetCount_v2(out uint deviceCount);
+
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
         public static extern int nvmlDeviceGetHandleByIndex_v2(uint index, out IntPtr device);
+
+        [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
+        public static extern int nvmlDeviceGetName(IntPtr device, byte[] name, uint length);
 
         [DllImport(Dll, CallingConvention = CallingConvention.Cdecl)]
         public static extern int nvmlDeviceGetTemperature(IntPtr device, int sensorType, out uint temp);

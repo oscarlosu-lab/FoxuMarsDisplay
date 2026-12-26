@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using FoxuMarsDisplay.Core.Backends;
 using FoxuMarsDisplay.Core.Config;
 using FoxuMarsDisplay.Core.Host;
 
@@ -8,6 +9,23 @@ internal static class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        if (args.Contains("--diagnose-json", StringComparer.OrdinalIgnoreCase))
+        {
+            var report = UsbDiagnosticReporter.Collect();
+            Console.WriteLine(UsbDiagnosticReporter.FormatJson(report));
+            return 0;
+        }
+
+        if (args.Contains("--diagnose", StringComparer.OrdinalIgnoreCase) ||
+            (args.Length >= 2 &&
+             args[0].Equals("devices", StringComparison.OrdinalIgnoreCase) &&
+             args[1].Equals("--report", StringComparison.OrdinalIgnoreCase)))
+        {
+            var report = UsbDiagnosticReporter.Collect();
+            Console.WriteLine(UsbDiagnosticReporter.FormatMarkdown(report));
+            return 0;
+        }
+
         bool dryRun = args.Contains("--dry-run", StringComparer.OrdinalIgnoreCase);
         int benchmarkSec = GetIntArg(args, "--benchmark", 0);
         int fps = GetIntArg(args, "--fps", 0);

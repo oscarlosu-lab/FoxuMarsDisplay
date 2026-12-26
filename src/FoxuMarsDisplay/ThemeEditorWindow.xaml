@@ -163,6 +163,12 @@
                         <ComboBoxItem Content="GPUTemp" />
                         <ComboBoxItem Content="GpuUsage" />
                         <ComboBoxItem Content="GPUMemoryLoad" />
+                        <ComboBoxItem Content="FPS" />
+                        <ComboBoxItem Content="GPU2Temp" />
+                        <ComboBoxItem Content="GPU2Usage" />
+                        <ComboBoxItem Content="GPU2MemoryLoad" />
+                        <ComboBoxItem Content="GPU3Temp" />
+                        <ComboBoxItem Content="GPU3Usage" />
                         <ComboBoxItem Content="MemoryUsage" />
                         <ComboBoxItem Content="MemoryUsed" />
                         <ComboBoxItem Content="DiskCUsed" />

@@ -83,17 +83,27 @@ public sealed class DisplayHost : IDisposable
 
     private IpcPipeServer? _ipcServer;
     private LocalHttpRemoteServer? _httpServer;
+    private WirelessPanelServer? _wirelessPanelServer;
+    private HomeAssistantMqttPublisher? _mqttPublisher;
     private CancellationTokenSource? _cts;
     private Task? _renderLoopTask;
     private int _targetFps;
     private bool _dryRun;
     private volatile bool _isFullscreenPaused;
+    private volatile bool _isFullscreenGameActive;
+    private string _lastForegroundProcess = string.Empty;
 
     public FoxuDisplayConfig Config { get; }
     public bool IsRunning => _cts is not null && !_cts.IsCancellationRequested;
     public bool IsFullscreenPaused => _isFullscreenPaused;
     public SensorSnapshot CurrentSensors => _sensors.Current;
     public string HttpRemoteUrl => $"http://127.0.0.1:{Math.Clamp(Config.HttpRemotePort, 1024, 65535)}/";
+    public bool IsWirelessPanelRunning => _wirelessPanelServer?.IsListening == true;
+    public int WirelessPanelClients => _wirelessPanelServer?.ActiveClientCount ?? 0;
+    public string WirelessPanelUrl => _wirelessPanelServer?.PairingUrl
+        ?? $"http://{WirelessPanelServer.GetLocalLanIpv4Address()}:{Math.Clamp(Config.WirelessPanelPort, 1024, 65535)}/panel?t={Uri.EscapeDataString(Config.WirelessPanelToken ?? string.Empty)}";
+    public bool IsMqttConnected => _mqttPublisher?.IsConnected == true;
+    public string MqttStatusText => _mqttPublisher?.LastStatus ?? "Stopped";
 
     public event Action? StateChanged;
     public event Action? ShowWindowRequested;
@@ -142,6 +152,12 @@ public sealed class DisplayHost : IDisposable
         if (Config.HttpRemoteEnabled)
             StartHttpRemoteInternal();
 
+        if (Config.WirelessPanelEnabled)
+            StartWirelessPanelInternal();
+
+        if (Config.HomeAssistantMqttEnabled)
+            StartMqttPublisherInternal();
+
         _renderLoopTask = Task.Run(() => RenderLoopAsync(_cts.Token), _cts.Token);
     }
 
@@ -153,6 +169,10 @@ public sealed class DisplayHost : IDisposable
         _ipcServer = null;
         _httpServer?.Dispose();
         _httpServer = null;
+        _wirelessPanelServer?.Dispose();
+        _wirelessPanelServer = null;
+        _mqttPublisher?.Dispose();
+        _mqttPublisher = null;
 
         foreach (var kv in _sessions)
             kv.Value.Dispose();
@@ -216,6 +236,191 @@ public sealed class DisplayHost : IDisposable
         _httpServer?.Dispose();
         _httpServer = null;
         return !enabled || StartHttpRemoteInternal();
+    }
+
+    public bool ConfigureWirelessPanel(
+        bool enabled,
+        int? port = null,
+        int? width = null,
+        int? height = null,
+        int? fps = null,
+        string? themePath = null)
+    {
+        if (port.HasValue) Config.WirelessPanelPort = Math.Clamp(port.Value, 1024, 65535);
+        if (width.HasValue) Config.WirelessPanelWidth = Math.Clamp(width.Value, 160, 1920);
+        if (height.HasValue) Config.WirelessPanelHeight = Math.Clamp(height.Value, 160, 1920);
+        if (fps.HasValue) Config.WirelessPanelFps = Math.Clamp(fps.Value, 1, 30);
+        if (themePath != null) Config.WirelessPanelThemePath = themePath.Trim();
+        if (string.IsNullOrWhiteSpace(Config.WirelessPanelToken))
+            Config.WirelessPanelToken = WirelessPanelServer.GeneratePairingToken();
+
+        Config.WirelessPanelEnabled = enabled;
+        SaveConfig();
+
+        if (!IsRunning)
+            return true;
+
+        _wirelessPanelServer?.Dispose();
+        _wirelessPanelServer = null;
+        return !enabled || StartWirelessPanelInternal();
+    }
+
+    public bool RegenerateWirelessPanelToken()
+    {
+        Config.WirelessPanelToken = WirelessPanelServer.GeneratePairingToken();
+        SaveConfig();
+
+        if (!IsRunning || !Config.WirelessPanelEnabled)
+            return true;
+
+        _wirelessPanelServer?.Dispose();
+        _wirelessPanelServer = null;
+        return StartWirelessPanelInternal();
+    }
+
+    public byte[] GetWirelessPanelQrPngBytes(int pixelsPerModule = 6)
+    {
+        if (string.IsNullOrWhiteSpace(Config.WirelessPanelToken))
+        {
+            Config.WirelessPanelToken = WirelessPanelServer.GeneratePairingToken();
+            SaveConfig();
+        }
+        return _wirelessPanelServer?.RenderQrPngBytes(pixelsPerModule)
+               ?? QrCodeMatrix.Encode(WirelessPanelUrl).RenderPngBytes(pixelsPerModule);
+    }
+
+    public void ConfigureHomeAssistantMqtt(
+        bool enabled,
+        string host,
+        int port,
+        bool useTls,
+        string username,
+        string password,
+        bool discoveryEnabled,
+        string discoveryPrefix,
+        int intervalSec)
+    {
+        Config.HomeAssistantMqttEnabled = enabled;
+        Config.MqttHost = (host ?? string.Empty).Trim();
+        Config.MqttPort = Math.Clamp(port, 1, 65535);
+        Config.MqttUseTls = useTls;
+        Config.MqttUsername = (username ?? string.Empty).Trim();
+        Config.MqttPassword = password ?? string.Empty;
+        Config.MqttDiscoveryEnabled = discoveryEnabled;
+        Config.MqttDiscoveryPrefix = string.IsNullOrWhiteSpace(discoveryPrefix) ? "homeassistant" : discoveryPrefix.Trim().Trim('/');
+        Config.MqttPublishIntervalSec = Math.Clamp(intervalSec, 2, 3600);
+        SaveConfig();
+
+        _mqttPublisher?.Dispose();
+        _mqttPublisher = null;
+
+        if (IsRunning && Config.HomeAssistantMqttEnabled && !string.IsNullOrWhiteSpace(Config.MqttHost))
+            StartMqttPublisherInternal();
+    }
+
+    public bool SetAutoSwitchOnGame(string serialNumber, bool enabled, string? fallbackThemePath = null)
+    {
+        var profile = FoxuDisplayConfigStore.FindProfile(Config, serialNumber);
+        if (profile is null) return false;
+
+        profile.AutoSwitchOnGame = enabled;
+        if (fallbackThemePath != null)
+            profile.GameModeThemePath = string.IsNullOrWhiteSpace(fallbackThemePath) ? null : fallbackThemePath.Trim();
+
+        SaveConfig();
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    public bool UpsertGameThemeRule(string serialNumber, string processName, string themePath, bool enabled = true)
+    {
+        var profile = FoxuDisplayConfigStore.FindProfile(Config, serialNumber);
+        if (profile is null) return false;
+
+        string norm = GameProfileMatcher.NormalizeProcessName(processName);
+        if (string.IsNullOrEmpty(norm) || string.IsNullOrWhiteSpace(themePath))
+            return false;
+
+        profile.GameThemeRules ??= [];
+        var existing = profile.GameThemeRules.FirstOrDefault(r =>
+            GameProfileMatcher.NormalizeProcessName(r.ProcessName).Equals(norm, StringComparison.OrdinalIgnoreCase));
+        if (existing != null)
+        {
+            existing.ProcessName = norm;
+            existing.ThemePath = themePath.Trim();
+            existing.Enabled = enabled;
+        }
+        else
+        {
+            profile.GameThemeRules.Add(new GameThemeRule
+            {
+                ProcessName = norm,
+                ThemePath = themePath.Trim(),
+                Enabled = enabled
+            });
+        }
+
+        SaveConfig();
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    public bool RemoveGameThemeRule(string serialNumber, string processName)
+    {
+        var profile = FoxuDisplayConfigStore.FindProfile(Config, serialNumber);
+        if (profile is null) return false;
+
+        string norm = GameProfileMatcher.NormalizeProcessName(processName);
+        int removed = profile.GameThemeRules.RemoveAll(r =>
+            GameProfileMatcher.NormalizeProcessName(r.ProcessName).Equals(norm, StringComparison.OrdinalIgnoreCase));
+        if (removed > 0)
+        {
+            SaveConfig();
+            StateChanged?.Invoke();
+        }
+        return removed > 0;
+    }
+
+    private bool StartWirelessPanelInternal()
+    {
+        if (string.IsNullOrWhiteSpace(Config.WirelessPanelToken))
+        {
+            Config.WirelessPanelToken = WirelessPanelServer.GeneratePairingToken();
+            SaveConfig();
+        }
+
+        _wirelessPanelServer = new WirelessPanelServer(
+            Config.WirelessPanelPort,
+            Config.WirelessPanelToken,
+            Config.WirelessPanelWidth,
+            Config.WirelessPanelHeight,
+            Config.WirelessPanelFps,
+            string.IsNullOrWhiteSpace(Config.WirelessPanelThemePath) ? null : Config.WirelessPanelThemePath,
+            () => _sensors.Current,
+            _customCacheDir);
+        return _wirelessPanelServer.Start();
+    }
+
+    private void StartMqttPublisherInternal()
+    {
+        if (string.IsNullOrWhiteSpace(Config.MqttHost))
+            return;
+
+        _mqttPublisher = new HomeAssistantMqttPublisher(
+            new MqttPublishSettings(
+                Config.MqttHost,
+                Config.MqttPort,
+                Config.MqttUseTls,
+                Config.MqttUsername,
+                Config.MqttPassword,
+                Config.MqttTopicPrefix,
+                Config.MqttDiscoveryEnabled,
+                Config.MqttDiscoveryPrefix,
+                Config.MqttPublishIntervalSec),
+            () => _sensors.Current,
+            () => _sessions.Values.Count(s => s.Profile.IsEnabled),
+            "2.1.2");
+        _mqttPublisher.Start();
     }
 
     public void ApplyNightBrightnessScheduleNow(DateTime? nowOverride = null)
@@ -533,14 +738,20 @@ public sealed class DisplayHost : IDisposable
                 ApplyNightBrightnessScheduleNow();
             }
 
-            if (Config.PauseOnFullscreen && tickStart - lastFullscreenCheckMs >= 1000)
+            if ((Config.PauseOnFullscreen || _sessions.Values.Any(s => s.Profile.AutoSwitchOnGame)) &&
+                tickStart - lastFullscreenCheckMs >= 1000)
             {
                 lastFullscreenCheckMs = tickStart;
-                _isFullscreenPaused = FullscreenDetector.IsFullscreenGameActive();
+                _lastForegroundProcess = IdleDetector.GetForegroundProcessName();
+                bool isBrowserOrShell = GameProfileMatcher.IsExcludedBrowserOrShell(_lastForegroundProcess);
+                bool d3dFull = FullscreenDetector.IsFullscreenGameActive();
+                _isFullscreenGameActive = d3dFull && !isBrowserOrShell;
+                _isFullscreenPaused = Config.PauseOnFullscreen && _isFullscreenGameActive;
             }
-            else if (!Config.PauseOnFullscreen)
+            else if (!Config.PauseOnFullscreen && !_sessions.Values.Any(s => s.Profile.AutoSwitchOnGame))
             {
                 _isFullscreenPaused = false;
+                _isFullscreenGameActive = false;
             }
 
             var snapshot = _sensors.Current;
@@ -563,6 +774,9 @@ public sealed class DisplayHost : IDisposable
     public static IReadOnlyList<UsbDisplayPnpStatus> GetConnectedUsbDiagnostics() =>
         UsbRecoveryHelper.EnumerateDisplayDevices();
 
+    public UsbDiagnosticReport CollectUsbDiagnosticReport() =>
+        UsbDiagnosticReporter.Collect(GetStatuses(), "2.1.2");
+
     private void ProcessScreenTick(ScreenSession session, SensorSnapshot snapshot, long nowMs)
     {
         lock (session.SyncRoot)
@@ -570,20 +784,11 @@ public sealed class DisplayHost : IDisposable
             var renderer = session.Renderer;
             if (renderer is null) return;
 
-            // Handle auto-game / idle screensaver override if configured
-            string? desiredOverride = null;
-            if (session.Profile.AutoSwitchOnGame && !string.IsNullOrWhiteSpace(session.Profile.GameModeThemePath) && File.Exists(session.Profile.GameModeThemePath))
-            {
-                bool gameActive = _isFullscreenPaused;
-                if (!gameActive && session.Profile.GameProcessNames.Count > 0)
-                {
-                    string fg = IdleDetector.GetForegroundProcessName();
-                    if (!string.IsNullOrEmpty(fg))
-                        gameActive = session.Profile.GameProcessNames.Any(g => g.Equals(fg, StringComparison.OrdinalIgnoreCase));
-                }
-                if (gameActive)
-                    desiredOverride = session.Profile.GameModeThemePath;
-            }
+            // Handle auto-game (per-game rule + browser exclusion) / idle screensaver override
+            string? desiredOverride = GameProfileMatcher.ResolveGameThemeOverride(
+                session.Profile,
+                _isFullscreenGameActive,
+                _lastForegroundProcess);
             if (desiredOverride is null && session.Profile.IdleTimeoutSec > 0 &&
                 !string.IsNullOrWhiteSpace(session.Profile.IdleScreensaverThemePath) &&
                 File.Exists(session.Profile.IdleScreensaverThemePath) &&
