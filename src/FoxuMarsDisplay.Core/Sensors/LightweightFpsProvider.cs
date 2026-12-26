@@ -26,6 +26,8 @@ public sealed class LightweightFpsProvider : IDisposable
     private readonly object _etwLock = new();
     private ulong _etwSessionHandle;
     private ulong _etwTraceHandle = InvalidTraceHandle;
+    private IntPtr _etwLogFilePtr;
+    private IntPtr _etwLoggerNamePtr;
     private Task? _etwTask;
     private EtwNative.EventRecordCallback? _etwCallback;
     private int _targetPid;
@@ -98,18 +100,20 @@ public sealed class LightweightFpsProvider : IDisposable
                 }
 
                 _etwCallback = OnEtwEventRecord;
-                var logFile = new EtwNative.EVENT_TRACE_LOGFILEW
-                {
-                    LoggerName = EtwSessionName,
-                    ProcessTraceMode = ProcessTraceModeRealTime | ProcessTraceModeEventRecord,
-                    EventRecordCallback = _etwCallback
-                };
+                _etwLogFilePtr = Marshal.AllocHGlobal(EtwNative.EventTraceLogfileWSize);
+                _etwLoggerNamePtr = Marshal.StringToHGlobalUni(EtwSessionName);
+                ZeroMemory(_etwLogFilePtr, EtwNative.EventTraceLogfileWSize);
+                Marshal.WriteIntPtr(_etwLogFilePtr, EtwNative.OffsetLoggerName, _etwLoggerNamePtr);
+                Marshal.WriteInt32(_etwLogFilePtr, EtwNative.OffsetProcessTraceMode, unchecked((int)(ProcessTraceModeRealTime | ProcessTraceModeEventRecord)));
+                Marshal.WriteIntPtr(_etwLogFilePtr, EtwNative.OffsetEventRecordCallback, Marshal.GetFunctionPointerForDelegate(_etwCallback));
 
-                ulong traceHandle = EtwNative.OpenTraceW(ref logFile);
+                ulong traceHandle = EtwNative.OpenTraceW(_etwLogFilePtr);
                 if (traceHandle == InvalidTraceHandle)
                 {
+                    FreeEtwBuffers();
                     StopStaleEtwSession();
                     _etwSessionHandle = 0;
+                    _etwCallback = null;
                     return;
                 }
 
@@ -419,7 +423,22 @@ public sealed class LightweightFpsProvider : IDisposable
             _etwStarted = false;
             try { _etwTask?.Wait(500); } catch { }
             _etwTask = null;
+            FreeEtwBuffers();
             _etwCallback = null;
+        }
+    }
+
+    private void FreeEtwBuffers()
+    {
+        if (_etwLoggerNamePtr != IntPtr.Zero)
+        {
+            Marshal.FreeHGlobal(_etwLoggerNamePtr);
+            _etwLoggerNamePtr = IntPtr.Zero;
+        }
+        if (_etwLogFilePtr != IntPtr.Zero)
+        {
+            Marshal.FreeHGlobal(_etwLogFilePtr);
+            _etwLogFilePtr = IntPtr.Zero;
         }
     }
 
@@ -521,36 +540,11 @@ public sealed class LightweightFpsProvider : IDisposable
             public uint LoggerNameOffset;
         }
 
-        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-        public struct EVENT_TRACE_LOGFILEW
-        {
-            public string? LogFileName;
-            public string? LoggerName;
-            public long CurrentTime;
-            public uint BuffersRead;
-            public uint ProcessTraceMode;
-            public IntPtr CurrentEvent_Header;
-            public IntPtr CurrentEvent_Header_Pad1;
-            public IntPtr CurrentEvent_Header_Pad2;
-            public IntPtr CurrentEvent_Header_Pad3;
-            public IntPtr CurrentEvent_Header_Pad4;
-            public IntPtr CurrentEvent_Header_Pad5;
-            public IntPtr CurrentEvent_Header_Pad6;
-            public IntPtr CurrentEvent_Header_Pad7;
-            public IntPtr CurrentEvent_Header_Pad8;
-            public IntPtr CurrentEvent_Header_Pad9;
-            public IntPtr CurrentEvent_Header_Pad10;
-            public IntPtr CurrentEvent_Header_Pad11;
-            public IntPtr CurrentEvent_Header_Pad12;
-            public IntPtr CurrentEvent_Header_Pad13;
-            public IntPtr BufferCallback;
-            public uint BufferSize;
-            public uint Filled;
-            public uint EventsLost;
-            public EventRecordCallback? EventRecordCallback;
-            public uint IsKernelTrace;
-            public IntPtr Context;
-        }
+        // Exact Windows x64 ABI offsets for EVENT_TRACE_LOGFILEW from shared/evntrace.h
+        public const int EventTraceLogfileWSize = 448;
+        public const int OffsetLoggerName = 8;
+        public const int OffsetProcessTraceMode = 28;
+        public const int OffsetEventRecordCallback = 424;
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
         public static extern uint StartTraceW(out ulong sessionHandle, string sessionName, IntPtr properties);
@@ -570,7 +564,7 @@ public sealed class LightweightFpsProvider : IDisposable
             IntPtr enableParameters);
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode)]
-        public static extern ulong OpenTraceW(ref EVENT_TRACE_LOGFILEW logfile);
+        public static extern ulong OpenTraceW(IntPtr logfile);
 
         [DllImport("advapi32.dll")]
         public static extern uint ProcessTrace(ulong[] handleArray, uint handleCount, IntPtr startTime, IntPtr endTime);
