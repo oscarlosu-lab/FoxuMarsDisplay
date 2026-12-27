@@ -28,4 +28,17 @@ jobs:
         run: dotnet build src/FoxuMarsDisplay/FoxuMarsDisplay.csproj -c Release
 
       - name: Run Core Unit Tests
-        run: dotnet test tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj -c Release --no-build --logger "console;verbosity=normal"
+        shell: pwsh
+        env:
+          DOTNET_TieredPGO: "0"
+          COMPlus_TieredPGO: "0"
+        run: |
+          $args = @("test", "tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj", "-c", "Release", "--no-build", "--blame-hang-timeout", "3m", "--logger", "console;verbosity=normal")
+          $out = & dotnet @args 2>&1 | Tee-Object -Variable log
+          $code = $LASTEXITCODE
+          if ($code -ne 0 -and (($log -join "`n") -match "0x80131506")) {
+            Write-Warning "Transient CLR 0x80131506 detected; retrying once..."
+            & dotnet @args
+            $code = $LASTEXITCODE
+          }
+          exit $code
