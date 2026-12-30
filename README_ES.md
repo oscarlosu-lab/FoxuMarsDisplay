@@ -12,10 +12,10 @@
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)](#descarga-e-instalación)
 [![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)](#compilar-y-probar-desde-el-código)
 [![SkiaSharp](https://img.shields.io/badge/render-SkiaSharp-B57BFF)](#características)
-[![Idiomas](https://img.shields.io/badge/idiomas-5%20autodetectados-3EE08F)](#características)
+[![Idiomas](https://img.shields.io/badge/idiomas-15%20autodetectados%20%2B%20RTL-3EE08F)](#características)
 [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/oscarlosu)
 
-> **FoxuMarsDisplay v2.2.0** es un motor gratuito para uso personal, source-available y ultra ligero para Windows que controla **Mars Gaming VMAX**, **SOEYI**, **MacroSilicon MS912C / MS9132**, **TURZX / Turing (Serie y WinUSB)**, **ArtInChip**, **Thermalright / ChiZhu / MiraBox** y un catálogo USB ampliado — con **tienda de temas integrada (`799+` temas curados en `catalog_v2.json`)**, **móvil/tablet como pantalla secundaria inalámbrica por QR**, **Home Assistant MQTT auto-discovery y `/api/homeassistant`**, **temas automáticos por juego con exclusión de navegadores**, **multi-GPU (`gpu2.*`/`gpu3.*`) y sensor FPS ligero**, **diagnóstico USB en 1 clic (`--diagnose`)**, **vídeos `.mp4` nativos**, **espectro de audio WASAPI FFT de 16 bandas**, **letras sincronizadas LRCLIB con ajuste en ms**, **selector manual de ciudad meteorológica**, **brillo nocturno automático**, **control remoto Web/REST local**, **editor visual WYSIWYG `FOXU // STUDIO`**, **instalación permanente sin UAC**, **~0,6 % de CPU**, **~60 MB de RAM** y **5 idiomas autodetectados**. No necesitas el software de SOEYI.
+> **FoxuMarsDisplay v2.3.0** es un motor gratuito para uso personal, source-available y ultra ligero para Windows que controla **Mars Gaming VMAX**, **SOEYI**, **MacroSilicon MS912C / MS9132**, **TURZX / Turing (Serie y WinUSB)**, **ArtInChip**, **Thermalright / ChiZhu / MiraBox** y un catálogo USB ampliado — con **15 idiomas autodetectados (incluido árabe RTL)** y botón rápido siempre visible **`EN ↔ Sistema`**, **UX rediseñada y amigable** con sección *Avanzado e integraciones* colapsada por defecto, **presentación automática de temas por pantalla** (intervalos, reordenar, aleatorio, *Siguiente ahora*), **tienda de temas integrada (`799+` temas curados en `catalog_v2.json`)**, **móvil/tablet como pantalla secundaria inalámbrica por QR**, **Home Assistant MQTT auto-discovery y `/api/homeassistant`**, **temas automáticos por juego con exclusión de navegadores**, **multi-GPU (`gpu2.*`/`gpu3.*`) y sensor FPS ligero**, **diagnóstico USB en 1 clic (`--diagnose`)**, **vídeos `.mp4` nativos**, **espectro de audio WASAPI FFT de 16 bandas**, **letras sincronizadas LRCLIB con ajuste en ms**, **selector manual de ciudad meteorológica**, **brillo nocturno automático**, **control remoto Web/REST local**, **editor visual WYSIWYG `FOXU // STUDIO`**, **instalación permanente sin UAC**, **~0,6 % de CPU** y **~60 MB de RAM**. No necesitas el software de SOEYI.
 
 ---
 
@@ -60,8 +60,9 @@
 | Home Assistant / MQTT auto-discovery | no | **Sí — MQTT 3.1.1 + `/api/homeassistant`** |
 | Temas por juego y filtro de navegadores | no | **Sí — `GameThemeRules` + Modo Juego** |
 | Diagnóstico USB 1-clic (`--diagnose`) | no | **Sí — informe solo lectura enmascarado** |
+| Presentación automática de temas por pantalla | no | **Sí — editor de lista con aleatorio** |
 | Filtros de orientación / resolución y zoom | no | **Sí** |
-| Idiomas | limitados | **5, autodetectados del sistema** |
+| Idiomas | limitados | **15, autodetectados + árabe RTL + `EN ↔ Sistema`** |
 | Código visible (Source-Available) | no | **Sí (Propietaria v1.0)** |
 
 *Medido en un equipo real con dos pantallas (AIO 240×320 + panel vertical 360×960), 0 errores de envío USB.*
@@ -78,7 +79,11 @@
 - **Multi-GPU y sensor FPS ligero:** enumeración NVML + LibreHardwareMonitor (`gpu2.*`, `gpu3.*`) en Telemetría, temas YAML y Studio, más detección FPS escalonada (RTSS Shared Memory v2 → DXGI ETW elevado → delta DWM).
 - **Informe USB 1-clic:** exportación solo lectura (`pnputil` + registro) con seriales enmascarados y sin rutas locales desde la app (**Diagnosticar USB**) o CLI (`--diagnose` / `devices --report` / `--diagnose-json`).
 - **Audio, letras, clima y automatización:** espectro FFT WASAPI de 16 bandas, letras sincronizadas LRCLIB con desfase en ms, buscador manual de ciudad Open-Meteo, brillo automático día/noche y control remoto Web/REST local (`127.0.0.1:47821`).
-- **5 idiomas** autodetectados desde Windows con paridad 100 %: Español, English, Français, Deutsch, Português (cambiable en *Sistema*).
+- **Presentación automática de temas por pantalla:** activa por pantalla, elige intervalo (`30 s`–`1 h`), orden aleatorio, añade/quita/reordena temas y salta con *Siguiente ahora* (se pausa automáticamente durante reglas de juego o inactividad).
+- **Estudio de Prompts con IA:** genera prompts optimizados para ChatGPT, Gemini, Flux, Ideogram, Midjourney (`--ar`/`--no`) o diseños completos `foxu-theme-v1` JSON adaptados a la proporción exacta de tu pantalla, con importación en 1 clic a `FOXU // STUDIO`.
+- **Compartir temas con la comunidad:** pulsa **📤 Compartir tema** desde la Galería, Tienda o Studio para empaquetar tu tema con vista previa `preview.png` y enviarlo a GitHub Issues o Hugging Face.
+- **15 idiomas globales + árabe RTL y cambio rápido:** `en`, `es`, `zh-CN`, `ja`, `ko`, `de`, `fr`, `pt`, `hi`, `ar` (RTL con aislamiento `LeftToRight` en números/vistas previas/lienzo), `ru`, `it`, `id`, `tr`, `pl` — autodetectados de Windows con botón **`EN ↔ Sistema`** siempre visible y paridad 100 %.
+- **UX amigable para cualquier usuario:** textos claros sin jerga técnica y errores recuperables; ajustes avanzados (*Control remoto Web*, *Home Assistant / MQTT*, *Desfase de letras*, caché y SOEYI) agrupados en la sección *Avanzado e integraciones* colapsada por defecto.
 - **Bandeja del sistema** con liberación automática de RAM de miniaturas al minimizar, instancia única e IPC por Named Pipe (`FoxuMarsDisplay_IPC_v1`).
 
 ## Hardware y resoluciones compatibles
@@ -99,16 +104,16 @@
 
 ## Hoja de ruta
 
-Consulta **[ROADMAP.md](ROADMAP.md)** y **[CHANGELOG.md](CHANGELOG.md)** para el historial completo. Próximamente (`v2.3.0+`):
+Consulta **[ROADMAP.md](ROADMAP.md)** y **[CHANGELOG.md](CHANGELOG.md)** para el historial completo. Próximamente (`v2.4.0+`):
 1. Controladores nativos HID/USB adicionales para paneles AIO y de borde de GPU.
-2. Editor visual de carrusel / lista de reproducción por pantalla.
-3. Plantillas de adaptación horizontal ↔ vertical en un clic dentro de `FOXU // STUDIO`.
+2. Plantillas de adaptación horizontal ↔ vertical en un clic dentro de `FOXU // STUDIO`.
+3. Favoritos y colecciones locales sincronizadas con las listas de presentación.
 
 ## Compilar, probar y diagnosticar desde el código
 
 ```powershell
 dotnet build FoxuMarsDisplay.slnx -c Release
-dotnet test tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj -c Release   # 76/76 superados
+dotnet test tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj -c Release   # 121/121 superados
 .\scripts\Build-Installer.ps1   # genera dist\FoxuMarsDisplay_Setup.exe
 
 # Informe de descriptores USB solo lectura (seriales enmascarados)

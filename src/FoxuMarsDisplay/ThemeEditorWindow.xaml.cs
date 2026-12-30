@@ -10,6 +10,7 @@ using FoxuMarsDisplay.Core.Host;
 using FoxuMarsDisplay.Core.Rendering;
 using FoxuMarsDisplay.Core.Sensors;
 using FoxuMarsDisplay.Core.Themes;
+using FoxuMarsDisplay.Services;
 using Microsoft.Win32;
 using SkiaSharp;
 
@@ -90,6 +91,8 @@ public partial class ThemeEditorWindow : Window
         _host = host;
         _targetSerial = targetSerial;
         InitializeComponent();
+        LocalizationService.ApplyWindowDirection(this);
+        LocalizationService.LanguageChanged += OnGlobalLanguageChanged;
         PopulateFontChoices();
         BuildColorPaletteSwatches();
 
@@ -115,7 +118,7 @@ public partial class ThemeEditorWindow : Window
             var screens = _host?.GetStatuses() ?? [];
             if (screens.Count == 0)
             {
-                CmbTargetScreen.Items.Add("Sin pantallas conectadas");
+                CmbTargetScreen.Items.Add(LocalizationService.T("Str_Ed_NoConnectedScreens"));
                 CmbTargetScreen.SelectedIndex = 0;
                 CmbTargetScreen.IsEnabled = false;
                 return;
@@ -126,7 +129,7 @@ public partial class ThemeEditorWindow : Window
             for (int i = 0; i < screens.Count; i++)
             {
                 var s = screens[i];
-                string label = $"Pantalla {i + 1} ({s.Width}x{s.Height}) — {s.SerialNumber}";
+                string label = LocalizationService.Format("Str_Ed_ScreenChoiceFmt", i + 1, s.Width, s.Height, s.SerialNumber);
                 CmbTargetScreen.Items.Add(new ScreenChoice(s.SerialNumber, s.Width, s.Height, label));
                 if (!string.IsNullOrWhiteSpace(_targetSerial) &&
                     s.SerialNumber.Equals(_targetSerial, StringComparison.OrdinalIgnoreCase))
@@ -152,7 +155,15 @@ public partial class ThemeEditorWindow : Window
 
         _targetSerial = chosen.SerialNumber;
         ApplyCanvasResolution(chosen.Width, chosen.Height);
-        TxtEditorStatus.Text = $"Destino seleccionado: {chosen.Label}";
+        TxtEditorStatus.Text = LocalizationService.Format("Str_Ed_TargetSelectedFmt", chosen.Label);
+    }
+
+    private void OnGlobalLanguageChanged(string _)
+    {
+        LocalizationService.ApplyWindowDirection(this);
+        PopulateTargetScreens();
+        LoadSelectedWidgetProps();
+        TxtEditorStatus.Text = LocalizationService.T("Str_Ed_ReadyStatus");
     }
 
     private void ApplyCanvasResolution(float newW, float newH)
@@ -213,6 +224,7 @@ public partial class ThemeEditorWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        LocalizationService.LanguageChanged -= OnGlobalLanguageChanged;
         _cachedBgBitmap?.Dispose();
         _cachedBgBitmap = null;
         base.OnClosed(e);
@@ -441,7 +453,7 @@ public partial class ThemeEditorWindow : Window
         }
         catch (Exception ex)
         {
-            TxtEditorStatus.Text = $"Error en vista previa: {ex.Message}";
+            TxtEditorStatus.Text = LocalizationService.Format("Str_Ed_PreviewErrorFmt", ex.Message);
         }
     }
 
@@ -462,12 +474,12 @@ public partial class ThemeEditorWindow : Window
         int idx = LstLayers.SelectedIndex;
         if (idx < 0 || idx >= _widgets.Count)
         {
-            TxtSelectedKind.Text = "Ningún widget seleccionado";
+            TxtSelectedKind.Text = LocalizationService.T("Str_Ed_NoWidgetSelected");
             return;
         }
         var w = _widgets[idx];
         _suppressUiEvents = true;
-        TxtSelectedKind.Text = $"Editando: {w.Kind}";
+        TxtSelectedKind.Text = LocalizationService.Format("Str_Ed_EditingWidgetFmt", w.Kind);
         TxtPropX.Text = w.X.ToString("0", CultureInfo.InvariantCulture);
         TxtPropY.Text = w.Y.ToString("0", CultureInfo.InvariantCulture);
         TxtPropW.Text = w.Width.ToString("0", CultureInfo.InvariantCulture);
@@ -706,7 +718,7 @@ public partial class ThemeEditorWindow : Window
         _isEditingBackColor = isBackColor;
         var w = _widgets[LstLayers.SelectedIndex];
         SKColor cur = isBackColor ? w.BackColor : w.Color;
-        TxtColorPopupTitle.Text = isBackColor ? "Color de Fondo" : "Color Principal";
+        TxtColorPopupTitle.Text = LocalizationService.T(isBackColor ? "Str_Ed_ColorPaletteBack" : "Str_Ed_ColorPaletteMain");
 
         _suppressUiEvents = true;
         try
@@ -790,13 +802,13 @@ public partial class ThemeEditorWindow : Window
     {
         var dlg = new OpenFileDialog
         {
-            Filter = "Fondos compatibles|*.png;*.jpg;*.jpeg;*.gif;*.mp4;*.webp|Todos|*.*"
+            Filter = LocalizationService.T("Str_Ed_FilterBg")
         };
         if (dlg.ShowDialog() == true)
         {
             _backgroundPath = dlg.FileName;
             _cachedBgSourcePath = null;
-            TxtEditorStatus.Text = $"Fondo cargado: {Path.GetFileName(_backgroundPath)}";
+            TxtEditorStatus.Text = LocalizationService.Format("Str_Ed_BgLoadedFmt", Path.GetFileName(_backgroundPath));
             RenderPreview();
         }
     }
@@ -807,7 +819,7 @@ public partial class ThemeEditorWindow : Window
         _cachedBgSourcePath = null;
         _cachedBgBitmap?.Dispose();
         _cachedBgBitmap = null;
-        TxtEditorStatus.Text = "Fondo eliminado.";
+        TxtEditorStatus.Text = LocalizationService.T("Str_Ed_BgCleared");
         RenderPreview();
     }
 
@@ -819,14 +831,14 @@ public partial class ThemeEditorWindow : Window
         var dlg = new OpenFileDialog
         {
             InitialDirectory = Directory.Exists(customDir) ? customDir : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-            Filter = "Temas Foxu / TURZX (*.smtheme;*.photo)|*.smtheme;*.photo|Todos|*.*"
+            Filter = LocalizationService.T("Str_Ed_FilterTheme")
         };
         if (dlg.ShowDialog() == true)
         {
             if (LoadThemeFromFile(dlg.FileName))
-                TxtEditorStatus.Text = $"Tema cargado: {Path.GetFileName(dlg.FileName)}";
+                TxtEditorStatus.Text = LocalizationService.Format("Str_Ed_ThemeLoadedFmt", Path.GetFileName(dlg.FileName));
             else
-                TxtEditorStatus.Text = "No se pudo cargar el tema seleccionado.";
+                TxtEditorStatus.Text = LocalizationService.T("Str_Ed_ThemeLoadFailed");
         }
     }
 
@@ -1168,7 +1180,7 @@ public partial class ThemeEditorWindow : Window
         LoadSelectedWidgetProps();
         RefreshLayerList(LstLayers.SelectedIndex);
         RenderPreview();
-        TxtEditorStatus.Text = "Widget centrado en la pantalla.";
+        TxtEditorStatus.Text = LocalizationService.T("Str_Ed_WidgetCentered");
     }
 
     private void OnOpenColorPaletteClick(object sender, RoutedEventArgs e)
@@ -1224,7 +1236,7 @@ public partial class ThemeEditorWindow : Window
         w.Color = ThemeExporter.ComputeAutoContrastColor(_cachedBgBitmap, region, w.Color);
         LoadSelectedWidgetProps();
         RenderPreview();
-        TxtEditorStatus.Text = "Auto-contraste WCAG aplicado.";
+        TxtEditorStatus.Text = LocalizationService.T("Str_Ed_AutoContrastDone");
     }
 
     private void OnRefreshPreviewClick(object sender, RoutedEventArgs e)
@@ -1372,7 +1384,7 @@ public partial class ThemeEditorWindow : Window
                 IsStatic = src.IsStatic,
                 ShowText = src.ShowText
             });
-            TxtEditorStatus.Text = "Widget duplicado (Ctrl+D).";
+            TxtEditorStatus.Text = LocalizationService.T("Str_Ed_WidgetDuplicated");
             e.Handled = true;
             return;
         }
@@ -1395,11 +1407,11 @@ public partial class ThemeEditorWindow : Window
     private void OnExportSettingTxtClick(object sender, RoutedEventArgs e)
     {
         CommitCurrentProps();
-        var dlg = new SaveFileDialog { FileName = "Setting.txt", Filter = "SOEYI Setting.txt|*.txt" };
+        var dlg = new SaveFileDialog { FileName = "Setting.txt", Filter = LocalizationService.T("Str_Ed_FilterSettingTxt") };
         if (dlg.ShowDialog() == true)
         {
             File.WriteAllText(dlg.FileName, ThemeExporter.ExportToSettingTxt(BuildDisplayTheme()));
-            TxtEditorStatus.Text = $"Exportado: {dlg.FileName}";
+            TxtEditorStatus.Text = LocalizationService.Format("Str_Ed_ExportedFmt", dlg.FileName);
         }
     }
 
@@ -1407,12 +1419,37 @@ public partial class ThemeEditorWindow : Window
     {
         CommitCurrentProps();
         var theme = BuildDisplayTheme();
-        var dlg = new SaveFileDialog { FileName = $"{theme.Name}.smtheme", Filter = "Paquete .smtheme|*.smtheme" };
+        var dlg = new SaveFileDialog { FileName = $"{theme.Name}.smtheme", Filter = LocalizationService.T("Str_Ed_FilterSmtheme") };
         if (dlg.ShowDialog() == true)
         {
             ThemeExporter.ExportToSmthemePackage(theme, dlg.FileName);
-            TxtEditorStatus.Text = $"Paquete .smtheme exportado: {dlg.FileName}";
+            TxtEditorStatus.Text = LocalizationService.Format("Str_Ed_SmthemeExportedFmt", dlg.FileName);
         }
+    }
+
+    private void OnOpenAiPromptClick(object sender, RoutedEventArgs e)
+    {
+        var win = new AiPromptGeneratorWindow(_host, (int)Math.Round(_canvasW), (int)Math.Round(_canvasH), path =>
+        {
+            if (LoadThemeFromFile(path))
+                TxtEditorStatus.Text = LocalizationService.Format("Str_Ed_ThemeLoadedFmt", Path.GetFileName(path));
+        }) { Owner = this };
+        win.ShowDialog();
+    }
+
+    private void OnShareFromEditorClick(object sender, RoutedEventArgs e)
+    {
+        CommitCurrentProps();
+        var theme = BuildDisplayTheme();
+        string outDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "FoxuMarsDisplay", "custom_themes");
+        Directory.CreateDirectory(outDir);
+        string safeName = CommunityThemeShareHelper.MakeSafeFileName(theme.Name);
+        string smPath = Path.Combine(outDir, $"{safeName}.smtheme");
+        ThemeExporter.ExportToSmthemePackage(theme, smPath);
+        var shareWin = new ThemeShareWindow(smPath) { Owner = this };
+        shareWin.ShowDialog();
     }
 
     private void OnApplyToScreenClick(object sender, RoutedEventArgs e)
@@ -1422,7 +1459,7 @@ public partial class ThemeEditorWindow : Window
         string? targetSn = chosen?.SerialNumber ?? _targetSerial;
         if (_host == null || string.IsNullOrWhiteSpace(targetSn))
         {
-            TxtEditorStatus.Text = "No hay pantalla conectada seleccionada para aplicar en vivo.";
+            TxtEditorStatus.Text = LocalizationService.T("Str_Ed_NoTargetToApply");
             return;
         }
 
@@ -1436,7 +1473,7 @@ public partial class ThemeEditorWindow : Window
         bool ok = _host.ApplyTheme(targetSn, smPath);
         string targetLabel = chosen?.Label ?? targetSn;
         TxtEditorStatus.Text = ok
-            ? $"Aplicado en vivo a {targetLabel} (guardado en Biblioteca Local)"
-            : "Error al aplicar tema.";
+            ? LocalizationService.Format("Str_Ed_AppliedLiveOk", targetLabel)
+            : LocalizationService.Format("Str_Ed_AppliedLiveFail", targetLabel);
     }
 }

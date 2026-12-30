@@ -46,12 +46,12 @@ public sealed class HomeAssistantMqttPublisher : IDisposable
         MqttPublishSettings settings,
         Func<SensorSnapshot> getSensors,
         Func<int> getActiveDisplays,
-        string appVersion = "2.2.0")
+        string appVersion = AppVersionInfo.Current)
     {
         _settings = settings;
         _getSensors = getSensors;
         _getActiveDisplays = getActiveDisplays;
-        _appVersion = string.IsNullOrWhiteSpace(appVersion) ? "2.2.0" : appVersion;
+        _appVersion = string.IsNullOrWhiteSpace(appVersion) ? AppVersionInfo.Current : appVersion;
 
         string machine = SanitizeTopicSegment(Environment.MachineName);
         if (string.IsNullOrEmpty(machine)) machine = "pc";

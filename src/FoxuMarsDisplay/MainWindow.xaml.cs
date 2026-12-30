@@ -12,6 +12,7 @@ using System.Windows.Threading;
 using FoxuMarsDisplay.Core.Backends;
 using FoxuMarsDisplay.Core.Config;
 using FoxuMarsDisplay.Core.Host;
+using FoxuMarsDisplay.Core.Localization;
 using FoxuMarsDisplay.Core.Sensors;
 using FoxuMarsDisplay.Core.Themes;
 using FoxuMarsDisplay.Services;
@@ -205,7 +206,7 @@ public sealed class GalleryItemVm : INotifyPropertyChanged
 public sealed class CloudItemVm : INotifyPropertyChanged
 {
     private BitmapImage? _thumbnailImage;
-    private string _actionText = "⬇ Descargar y Aplicar";
+    private string _actionText = string.Empty;
     private bool _canClick = true;
     private string? _actionToolTip;
     private string _compatBadgeText = string.Empty;
@@ -306,12 +307,14 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _host = host;
+        LocalizationService.ApplyWindowDirection(this);
 
         BtnElevate.Visibility = App.IsElevated() ? Visibility.Collapsed : Visibility.Visible;
         ScreensList.ItemsSource = _screenItems;
 
         LoadSystemSettings();
-        TxtUpdateStatus.Text = $"Versión instalada: v{GetCurrentAppVersion()}";
+        TxtSidebarVersion.Text = LocalizationService.Format("Str_SidebarFooterVersionFmt", GetCurrentAppVersion());
+        TxtUpdateStatus.Text = LocalizationService.Format("Str_InstalledVersionFmt", GetCurrentAppVersion());
         LoadGallery();
         RefreshUi();
 
@@ -438,6 +441,7 @@ public partial class MainWindow : Window
         ChkHttpRemote.IsChecked = _host.Config.HttpRemoteEnabled;
         BtnOpenHttpRemote.IsEnabled = _host.Config.HttpRemoteEnabled;
 
+        LoadSlideshowUi();
         LoadGameProfilesUi();
         LoadWirelessPanelUi();
         LoadMqttUi();
@@ -445,17 +449,51 @@ public partial class MainWindow : Window
         TxtWeatherSearch.Text = _host.Config.WeatherCity;
         UpdateWeatherLocationStatus();
 
-        string lang = string.IsNullOrWhiteSpace(_host.Config.Language) ? "auto" : _host.Config.Language;
-        foreach (ComboBoxItem item in CmbLanguage.Items)
+        PopulateLanguageControls();
+        UpdateQuickLangButton();
+    }
+
+    private void PopulateLanguageControls()
+    {
+        if (CmbLanguage is null) return;
+        bool prev = _isRefreshingUi;
+        _isRefreshingUi = true;
+        try
         {
-            if ((item.Tag as string)?.Equals(lang, StringComparison.OrdinalIgnoreCase) == true)
+            CmbLanguage.Items.Clear();
+            CmbLanguage.Items.Add(new ComboBoxItem { Tag = "auto", Content = LocalizationService.T("Str_LangAuto") });
+            foreach (var opt in LanguageCatalog.SupportedLanguages)
             {
-                CmbLanguage.SelectedItem = item;
-                break;
+                CmbLanguage.Items.Add(new ComboBoxItem
+                {
+                    Tag = opt.Code,
+                    Content = $"{opt.NativeName} ({opt.ShortBadge})"
+                });
             }
+
+            string lang = string.IsNullOrWhiteSpace(_host.Config.Language) ? "auto" : _host.Config.Language;
+            foreach (ComboBoxItem item in CmbLanguage.Items)
+            {
+                if ((item.Tag as string)?.Equals(lang, StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    CmbLanguage.SelectedItem = item;
+                    break;
+                }
+            }
+            if (CmbLanguage.SelectedIndex < 0 && CmbLanguage.Items.Count > 0)
+                CmbLanguage.SelectedIndex = 0;
         }
-        if (CmbLanguage.SelectedIndex < 0 && CmbLanguage.Items.Count > 0)
-            CmbLanguage.SelectedIndex = 0;
+        finally
+        {
+            _isRefreshingUi = prev;
+        }
+    }
+
+    private void UpdateQuickLangButton()
+    {
+        if (BtnQuickLangToggle is null) return;
+        BtnQuickLangToggle.Content = LocalizationService.GetQuickToggleLabel();
+        BtnQuickLangToggle.ToolTip = LocalizationService.GetQuickToggleTooltip();
     }
 
     private ScreenTargetItem? GetSelectedTargetScreen()
@@ -974,6 +1012,19 @@ public partial class MainWindow : Window
         RefreshUi();
     }
 
+    private void OnOpenAiPromptClick(object sender, RoutedEventArgs e)
+    {
+        var target = GetSelectedTargetScreen();
+        var win = new AiPromptGeneratorWindow(_host, target?.EffectiveWidth ?? 0, target?.EffectiveHeight ?? 0) { Owner = this };
+        win.Show();
+    }
+
+    private void OnShareThemeClick(object sender, RoutedEventArgs e)
+    {
+        var win = new ThemeShareWindow { Owner = this };
+        win.ShowDialog();
+    }
+
     private void OnMinimizeClick(object sender, RoutedEventArgs e)
     {
         Hide();
@@ -1065,8 +1116,8 @@ public partial class MainWindow : Window
 
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Title = $"Seleccionar tema para {sn}",
-            Filter = "Temas (*.photo;*.smtheme;Setting.txt;theme.yaml;*.gif;*.png;*.jpg)|*.photo;*.smtheme;Setting.txt;theme.yaml;*.gif;*.png;*.jpg|Todos (*.*)|*.*"
+            Title = sn,
+            Filter = LocalizationService.T("Str_FilterThemesAll")
         };
 
         if (dlg.ShowDialog() == true)
@@ -1092,7 +1143,7 @@ public partial class MainWindow : Window
                         $"{tw}×{th}",
                         $"{screenTarget.HardwareClass} {screenTarget.Index}",
                         $"{screenTarget.EffectiveWidth}×{screenTarget.EffectiveHeight}");
-                    var confirm = System.Windows.MessageBox.Show(
+                    var confirm = LocalizationService.ShowMessageBox(
                         msg,
                         LocalizationService.T("Str_ManualIncompatTitle"),
                         MessageBoxButton.YesNo,
@@ -1140,7 +1191,7 @@ public partial class MainWindow : Window
                     $"{target.HardwareClass} {target.Index}",
                     FormatOrientationName(target.EffectiveOrientation),
                     $"{target.EffectiveWidth}×{target.EffectiveHeight}");
-                var confirm = System.Windows.MessageBox.Show(
+                var confirm = LocalizationService.ShowMessageBox(
                     msg,
                     LocalizationService.T("Str_ManualIncompatTitle"),
                     MessageBoxButton.YesNo,
@@ -1168,21 +1219,37 @@ public partial class MainWindow : Window
     {
         if (_isInitializing || _isRefreshingUi) return;
         if (CmbLanguage.SelectedItem is ComboBoxItem item && item.Tag is string code)
-        {
-            _host.Config.Language = code;
-            _host.SaveConfig();
-            LocalizationService.ApplyLanguage(code);
+            ApplySelectedLanguage(code);
+    }
 
-            TxtFpsLabel.Text = LocalizationService.Format("Str_FpsLabelFmt", _host.Config.TargetFps);
-            TxtNightLevelLabel.Text = LocalizationService.Format("Str_NightLevelFmt", Math.Clamp(_host.Config.NightBrightnessPct, 5, 100));
-            TxtLyricsOffsetLabel.Text = LocalizationService.Format("Str_LyricsOffsetFmt", _host.Config.LyricsOffsetMs);
-            UpdateWeatherLocationStatus();
-            _lastTargetSignature = string.Empty;
-            RefreshUi();
-            LoadGallery();
-            if (_cloudLoadedOnce)
-                _ = LoadCloudCatalogAsync();
-        }
+    private void OnQuickLangToggleClick(object sender, RoutedEventArgs e)
+    {
+        string target = LanguageCatalog.GetQuickToggleTarget(LocalizationService.CurrentLanguageCode);
+        ApplySelectedLanguage(target);
+    }
+
+    private void ApplySelectedLanguage(string code)
+    {
+        _host.Config.Language = code;
+        _host.SaveConfig();
+        LocalizationService.ApplyLanguage(code);
+        LocalizationService.ApplyWindowDirection(this);
+
+        PopulateLanguageControls();
+        UpdateQuickLangButton();
+
+        TxtSidebarVersion.Text = LocalizationService.Format("Str_SidebarFooterVersionFmt", GetCurrentAppVersion());
+        TxtFpsLabel.Text = LocalizationService.Format("Str_FpsLabelFmt", _host.Config.TargetFps);
+        TxtNightLevelLabel.Text = LocalizationService.Format("Str_NightLevelFmt", Math.Clamp(_host.Config.NightBrightnessPct, 5, 100));
+        TxtLyricsOffsetLabel.Text = LocalizationService.Format("Str_LyricsOffsetFmt", _host.Config.LyricsOffsetMs);
+        TxtUpdateStatus.Text = LocalizationService.Format("Str_InstalledVersionFmt", GetCurrentAppVersion());
+        UpdateWeatherLocationStatus();
+        LoadSlideshowUi();
+        _lastTargetSignature = string.Empty;
+        RefreshUi();
+        LoadGallery();
+        if (_cloudLoadedOnce)
+            _ = LoadCloudCatalogAsync();
     }
 
     private void OnSystemFlagsChanged(object sender, RoutedEventArgs e)
@@ -1369,7 +1436,7 @@ public partial class MainWindow : Window
     private void OnClearCacheClick(object sender, RoutedEventArgs e)
     {
         int removed = DisplayHost.ClearAnimCache();
-        System.Windows.MessageBox.Show($"Caché .sdac limpiada ({removed} archivos eliminados).", "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Information);
+        LocalizationService.ShowMessageBox(LocalizationService.Format("Str_CacheClearedFmt", removed), "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private async void OnDiagnoseUsbClick(object sender, RoutedEventArgs e)
@@ -1390,7 +1457,7 @@ public partial class MainWindow : Window
             try { System.Windows.Clipboard.SetText(md); } catch { }
 
             string msg = LocalizationService.Format("Str_DiagnoseUsbSavedFmt", filePath, report.DisplayAndCandidateDevices.Count);
-            var answer = System.Windows.MessageBox.Show(
+            var answer = LocalizationService.ShowMessageBox(
                 msg,
                 LocalizationService.T("Str_DiagnoseUsbTitle"),
                 MessageBoxButton.YesNo,
@@ -1404,8 +1471,234 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            System.Windows.MessageBox.Show(ex.Message, LocalizationService.T("Str_DiagnoseUsbTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocalizationService.ShowMessageBox(LocalizationService.Format("Str_DiagErrorFriendlyFmt", ex.Message), LocalizationService.T("Str_DiagnoseUsbTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+    }
+
+    private sealed record SlideshowThemeItem(string Path, string Label)
+    {
+        public override string ToString() => Label;
+    }
+
+    private static readonly int[] SlideshowIntervalPresets = [30, 60, 300, 900, 1800, 3600];
+    private bool _suppressSlideshowEvents;
+
+    private void LoadSlideshowUi()
+    {
+        if (CmbSlideshowScreen is null || CmbSlideshowInterval is null) return;
+        _suppressSlideshowEvents = true;
+        try
+        {
+            string? prevSerial = (CmbSlideshowScreen.SelectedItem as ComboBoxItem)?.Tag as string;
+            CmbSlideshowScreen.Items.Clear();
+
+            var statuses = _host.GetStatuses();
+            var serials = new List<string>();
+            for (int i = 0; i < statuses.Count; i++)
+            {
+                var st = statuses[i];
+                serials.Add(st.SerialNumber);
+                string label = $"{LocalizationService.T("Str_ScreenTitleInline")} {i + 1} ({st.Width}x{st.Height}) — {st.SerialNumber}";
+                CmbSlideshowScreen.Items.Add(new ComboBoxItem { Tag = st.SerialNumber, Content = label });
+            }
+            foreach (var prof in _host.Config.Screens)
+            {
+                if (!serials.Any(s => string.Equals(s, prof.SerialNumber, StringComparison.OrdinalIgnoreCase)))
+                {
+                    CmbSlideshowScreen.Items.Add(new ComboBoxItem { Tag = prof.SerialNumber, Content = prof.SerialNumber });
+                }
+            }
+
+            if (CmbSlideshowScreen.Items.Count > 0)
+            {
+                CmbSlideshowScreen.IsEnabled = true;
+                int matchIdx = 0;
+                if (!string.IsNullOrWhiteSpace(prevSerial))
+                {
+                    for (int i = 0; i < CmbSlideshowScreen.Items.Count; i++)
+                    {
+                        if (string.Equals((CmbSlideshowScreen.Items[i] as ComboBoxItem)?.Tag as string, prevSerial, StringComparison.OrdinalIgnoreCase))
+                        {
+                            matchIdx = i;
+                            break;
+                        }
+                    }
+                }
+                CmbSlideshowScreen.SelectedIndex = matchIdx;
+            }
+            else
+            {
+                CmbSlideshowScreen.Items.Add(new ComboBoxItem { Tag = "", Content = LocalizationService.T("Str_SlideshowNoScreens") });
+                CmbSlideshowScreen.SelectedIndex = 0;
+                CmbSlideshowScreen.IsEnabled = false;
+            }
+
+            CmbSlideshowInterval.Items.Clear();
+            foreach (int sec in SlideshowIntervalPresets)
+            {
+                string label = sec < 60
+                    ? LocalizationService.Format("Str_SlideshowIntervalSecFmt", sec)
+                    : sec < 3600
+                        ? LocalizationService.Format("Str_SlideshowIntervalMinFmt", sec / 60)
+                        : LocalizationService.Format("Str_SlideshowIntervalHrFmt", sec / 3600);
+                CmbSlideshowInterval.Items.Add(new ComboBoxItem { Tag = sec, Content = label });
+            }
+        }
+        finally
+        {
+            _suppressSlideshowEvents = false;
+        }
+
+        RefreshSelectedSlideshowUi();
+    }
+
+    private string? GetSelectedSlideshowSerial()
+    {
+        if (CmbSlideshowScreen?.SelectedItem is ComboBoxItem item && item.Tag is string sn && !string.IsNullOrWhiteSpace(sn))
+            return sn;
+        return null;
+    }
+
+    private void RefreshSelectedSlideshowUi()
+    {
+        if (ChkSlideshowEnabled is null || LstSlideshowThemes is null || CmbSlideshowInterval is null) return;
+        _suppressSlideshowEvents = true;
+        try
+        {
+            string? sn = GetSelectedSlideshowSerial();
+            if (sn is null)
+            {
+                ChkSlideshowEnabled.IsEnabled = false;
+                ChkSlideshowEnabled.IsChecked = false;
+                ChkSlideshowShuffle.IsEnabled = false;
+                ChkSlideshowShuffle.IsChecked = false;
+                CmbSlideshowInterval.IsEnabled = false;
+                LstSlideshowThemes.Items.Clear();
+                TxtSlideshowHint.Text = LocalizationService.T("Str_SlideshowNoScreens");
+                TxtSlideshowHint.Visibility = Visibility.Visible;
+                BtnSlideshowAdd.IsEnabled = false;
+                BtnSlideshowUp.IsEnabled = false;
+                BtnSlideshowDown.IsEnabled = false;
+                BtnSlideshowRemove.IsEnabled = false;
+                BtnSlideshowNext.IsEnabled = false;
+                return;
+            }
+
+            var profile = FoxuDisplayConfigStore.FindProfile(_host.Config, sn);
+            int intervalSec = Math.Clamp(profile?.SlideshowIntervalSec ?? 300, 5, 86400);
+            int presetIdx = Array.IndexOf(SlideshowIntervalPresets, intervalSec);
+            if (presetIdx < 0) presetIdx = 2; // 5 min default
+
+            ChkSlideshowEnabled.IsEnabled = true;
+            ChkSlideshowEnabled.IsChecked = profile?.SlideshowEnabled == true;
+            ChkSlideshowShuffle.IsEnabled = true;
+            ChkSlideshowShuffle.IsChecked = profile?.SlideshowShuffle == true;
+            CmbSlideshowInterval.IsEnabled = true;
+            CmbSlideshowInterval.SelectedIndex = presetIdx;
+
+            int prevSel = LstSlideshowThemes.SelectedIndex;
+            LstSlideshowThemes.Items.Clear();
+            var themes = profile?.SlideshowThemes ?? [];
+            foreach (var p in themes)
+            {
+                string label = string.IsNullOrWhiteSpace(p) ? p : Path.GetFileName(p);
+                LstSlideshowThemes.Items.Add(new SlideshowThemeItem(p, label));
+            }
+            if (LstSlideshowThemes.Items.Count > 0)
+                LstSlideshowThemes.SelectedIndex = Math.Clamp(prevSel, 0, LstSlideshowThemes.Items.Count - 1);
+
+            bool hasEnough = themes.Count >= 2;
+            TxtSlideshowHint.Text = LocalizationService.T("Str_SlideshowNeedTwoHint");
+            TxtSlideshowHint.Visibility = hasEnough ? Visibility.Collapsed : Visibility.Visible;
+            BtnSlideshowAdd.IsEnabled = true;
+            BtnSlideshowUp.IsEnabled = hasEnough;
+            BtnSlideshowDown.IsEnabled = hasEnough;
+            BtnSlideshowRemove.IsEnabled = themes.Count > 0;
+            BtnSlideshowNext.IsEnabled = hasEnough;
+        }
+        finally
+        {
+            _suppressSlideshowEvents = false;
+        }
+    }
+
+    private void OnSlideshowScreenChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _suppressSlideshowEvents) return;
+        RefreshSelectedSlideshowUi();
+    }
+
+    private void OnSlideshowIntervalChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || _suppressSlideshowEvents) return;
+        SaveSlideshowSettings();
+    }
+
+    private void OnSlideshowConfigChanged(object sender, RoutedEventArgs e)
+    {
+        if (_isInitializing || _suppressSlideshowEvents) return;
+        SaveSlideshowSettings();
+    }
+
+    private void SaveSlideshowSettings()
+    {
+        string? sn = GetSelectedSlideshowSerial();
+        if (sn is null) return;
+        int intervalSec = (CmbSlideshowInterval.SelectedItem as ComboBoxItem)?.Tag is int sec ? sec : 300;
+        _host.ConfigureSlideshow(sn, ChkSlideshowEnabled.IsChecked == true, intervalSec, ChkSlideshowShuffle.IsChecked == true);
+    }
+
+    private void OnAddSlideshowThemeClick(object sender, RoutedEventArgs e)
+    {
+        string? sn = GetSelectedSlideshowSerial();
+        if (sn is null) return;
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = LocalizationService.T("Str_FilterThemesCompact") };
+        if (dlg.ShowDialog() == true)
+        {
+            _host.AddSlideshowTheme(sn, dlg.FileName);
+            RefreshSelectedSlideshowUi();
+        }
+    }
+
+    private void OnRemoveSlideshowThemeClick(object sender, RoutedEventArgs e)
+    {
+        string? sn = GetSelectedSlideshowSerial();
+        int idx = LstSlideshowThemes.SelectedIndex;
+        if (sn is null || idx < 0) return;
+        if (_host.RemoveSlideshowTheme(sn, idx))
+            RefreshSelectedSlideshowUi();
+    }
+
+    private void OnMoveSlideshowUpClick(object sender, RoutedEventArgs e)
+    {
+        string? sn = GetSelectedSlideshowSerial();
+        int idx = LstSlideshowThemes.SelectedIndex;
+        if (sn is null || idx <= 0) return;
+        if (_host.MoveSlideshowTheme(sn, idx, idx - 1))
+        {
+            RefreshSelectedSlideshowUi();
+            LstSlideshowThemes.SelectedIndex = idx - 1;
+        }
+    }
+
+    private void OnMoveSlideshowDownClick(object sender, RoutedEventArgs e)
+    {
+        string? sn = GetSelectedSlideshowSerial();
+        int idx = LstSlideshowThemes.SelectedIndex;
+        if (sn is null || idx < 0 || idx >= LstSlideshowThemes.Items.Count - 1) return;
+        if (_host.MoveSlideshowTheme(sn, idx, idx + 1))
+        {
+            RefreshSelectedSlideshowUi();
+            LstSlideshowThemes.SelectedIndex = idx + 1;
+        }
+    }
+
+    private void OnNextSlideshowNowClick(object sender, RoutedEventArgs e)
+    {
+        string? sn = GetSelectedSlideshowSerial();
+        if (sn is null) return;
+        if (_host.AdvanceSlideshowNow(sn))
+            RefreshUi();
     }
 
     private void LoadGameProfilesUi()
@@ -1454,7 +1747,7 @@ public partial class MainWindow : Window
     private void OnPickGameFallbackThemeClick(object sender, RoutedEventArgs e)
     {
         if (CmbGameScreen?.SelectedItem is not string sn) return;
-        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Themes (*.smtheme;*.photo)|*.smtheme;*.photo|All files|*.*" };
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = LocalizationService.T("Str_FilterThemesCompact") };
         if (dlg.ShowDialog() == true)
         {
             TxtGameFallbackTheme.Text = dlg.FileName;
@@ -1464,7 +1757,7 @@ public partial class MainWindow : Window
 
     private void OnPickGameRuleThemeClick(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Themes (*.smtheme;*.photo)|*.smtheme;*.photo|All files|*.*" };
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = LocalizationService.T("Str_FilterThemesCompact") };
         if (dlg.ShowDialog() == true)
             TxtGameRuleTheme.Text = dlg.FileName;
     }
@@ -1569,7 +1862,7 @@ public partial class MainWindow : Window
 
     private void OnPickWirelessThemeClick(object sender, RoutedEventArgs e)
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Themes (*.smtheme;*.photo)|*.smtheme;*.photo|All files|*.*" };
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = LocalizationService.T("Str_FilterThemesCompact") };
         if (dlg.ShowDialog() == true)
         {
             int port = int.TryParse(TxtWirelessPort.Text, out int p) ? p : _host.Config.WirelessPanelPort;
@@ -1622,7 +1915,7 @@ public partial class MainWindow : Window
         {
             try { p.Kill(); } catch { }
         }
-        System.Windows.MessageBox.Show("Procesos Soeyi.exe detenidos.", "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Information);
+        LocalizationService.ShowMessageBox(LocalizationService.T("Str_SoeyiStopped"), "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private static string GetCurrentAppVersion()
@@ -1636,7 +1929,7 @@ public partial class MainWindow : Window
         string currentVer = GetCurrentAppVersion();
         BtnCheckUpdates.IsEnabled = false;
         TxtUpdateStatus.Foreground = BrushHorizontal;
-        TxtUpdateStatus.Text = "Comprobando actualizaciones en GitHub...";
+        TxtUpdateStatus.Text = LocalizationService.T("Str_CheckingUpdates");
 
         try
         {
@@ -1644,23 +1937,23 @@ public partial class MainWindow : Window
             if (result is null)
             {
                 TxtUpdateStatus.Foreground = BrushUnknown;
-                TxtUpdateStatus.Text = $"⚠️ No se pudo comprobar actualizaciones (actual: v{currentVer}).";
+                TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateCheckFailedFmt", currentVer);
                 return;
             }
 
             if (!result.UpdateAvailable)
             {
                 TxtUpdateStatus.Foreground = BrushExact;
-                TxtUpdateStatus.Text = $"✅ Estás al día — instalada v{currentVer} (última publicada: {result.LatestTag}).";
+                TxtUpdateStatus.Text = LocalizationService.Format("Str_UpToDateFmt", currentVer, result.LatestTag);
                 return;
             }
 
             TxtUpdateStatus.Foreground = BrushHorizontal;
-            TxtUpdateStatus.Text = $"✨ Nueva versión disponible: {result.LatestTag} (actual: v{currentVer}).";
+            TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateAvailableFmt", result.LatestTag, currentVer);
 
-            var answer = System.Windows.MessageBox.Show(
-                $"Hay una nueva versión disponible: {result.LatestTag} (instalada: v{currentVer}).\n\n¿Deseas descargar e iniciar el instalador?",
-                "Actualización disponible — FoxuMarsDisplay",
+            var answer = LocalizationService.ShowMessageBox(
+                LocalizationService.Format("Str_UpdatePromptBodyFmt", result.LatestTag, currentVer),
+                LocalizationService.T("Str_UpdatePromptTitle"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Information);
 
@@ -1669,7 +1962,7 @@ public partial class MainWindow : Window
 
             if (!string.IsNullOrWhiteSpace(result.InstallerDownloadUrl))
             {
-                TxtUpdateStatus.Text = $"Descargando {result.LatestTag}...";
+                TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateDownloadingFmt", result.LatestTag);
                 string safeTag = string.Concat(result.LatestTag.Where(c => char.IsLetterOrDigit(c) || c == '.' || c == '-' || c == '_'));
                 string dlPath = Path.Combine(Path.GetTempPath(), $"FoxuMarsDisplay_Setup_{safeTag}.exe");
                 using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(3) };
@@ -1682,7 +1975,7 @@ public partial class MainWindow : Window
                 {
                     try { File.Delete(dlPath); } catch { }
                     TxtUpdateStatus.Foreground = BrushIncompat;
-                    TxtUpdateStatus.Text = "⛔ Error de verificación SHA-256 en el instalador descargado.";
+                    TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
                     return;
                 }
 
@@ -1696,7 +1989,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             TxtUpdateStatus.Foreground = BrushIncompat;
-            TxtUpdateStatus.Text = $"⚠️ Error comprobando actualización: {ex.Message}";
+            TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateErrorFmt", ex.Message);
         }
         finally
         {
@@ -1994,7 +2287,7 @@ public partial class MainWindow : Window
         var target = GetSelectedTargetScreen();
         if (target is null)
         {
-            System.Windows.MessageBox.Show(LocalizationService.T("Str_NoScreenBanner"), "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Warning);
+            LocalizationService.ShowMessageBox(LocalizationService.T("Str_NoScreenBanner"), "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -2007,7 +2300,7 @@ public partial class MainWindow : Window
                 $"{target.HardwareClass} {target.Index}",
                 FormatOrientationName(target.EffectiveOrientation),
                 $"{target.EffectiveWidth}×{target.EffectiveHeight}");
-            var confirm = System.Windows.MessageBox.Show(
+            var confirm = LocalizationService.ShowMessageBox(
                 msg,
                 LocalizationService.T("Str_ManualIncompatTitle"),
                 MessageBoxButton.YesNo,
@@ -2036,7 +2329,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             vm.ActionText = LocalizationService.T("Str_Retry");
-            System.Windows.MessageBox.Show($"Error al descargar '{vm.Name}':\n{ex.Message}", "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Error);
+            LocalizationService.ShowMessageBox(LocalizationService.Format("Str_DownloadErrorFmt", vm.Name, ex.Message), "FoxuMarsDisplay", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

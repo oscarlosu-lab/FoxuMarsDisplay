@@ -19,6 +19,13 @@ Every feature or fix passes four mandatory gates before release:
 
 ## 2. Completed Milestones
 
+### ✅ v2.3.0 — Global 15-Language i18n (RTL), Quick Language Switcher, Friendly UX & Per-Screen Slideshow UI
+- **Global 15-Language i18n + Arabic RTL:** `LanguageCatalog` + 15 UTF-8 (no BOM) dictionaries (`en`, `es`, `zh-CN`, `ja`, `ko`, `de`, `fr`, `pt`, `hi`, `ar` RTL, `ru`, `it`, `id`, `tr`, `pl`) with `266/266` keys, normalized OS locale detection, and live RTL mirroring with `LeftToRight` isolation on numeric/preview/canvas areas.
+- **Quick Language Switcher (`EN ↔ System`):** Always-visible header toggle synced with *System*, tray menu, and `FOXU // STUDIO`.
+- **Friendly UX & Progressive Disclosure:** Human-friendly labels and error messages; technical integrations grouped inside a collapsed-by-default `Advanced & Integrations` expander.
+- **Per-Screen Slideshow UI & Hardened Engine:** Full playlist editor (enable, interval presets, shuffle, add/remove/reorder, *Next Now*) wired to hardened `DisplayHost` APIs (`ScaleMode` fix, override guard, candidate retry, lock-safe `StateChanged`).
+- **AI Theme Prompt Studio & Community Sharing:** Built-in prompt generator (Background Art, Midjourney, `foxu-theme-v1` JSON + 1-click editor import) and 1-click community theme packager/submitter (`GitHub Issue` template + `Hugging Face`). **`121/121` unit tests**.
+
 ### ✅ v2.2.0 — Wireless QR Panel, Home Assistant MQTT, Per-Game Profiles, Multi-GPU & 1-Click USB Diagnostics
 - **Wireless QR Secondary Display:** LAN `TcpListener` MJPEG viewer with built-in ISO/IEC 18004 QR generator (`QrCodeMatrix`), token auth, and 0% idle CPU rendering.
 - **Home Assistant Integration:** Pure-.NET MQTT 3.1.1 publisher with auto-discovery + `GET /api/homeassistant` REST endpoint (privacy-first numeric telemetry).
@@ -50,7 +57,7 @@ Every feature or fix passes four mandatory gates before release:
 
 ---
 
-## 3. Future Backlog (v2.3.0+)
+## 3. Future Backlog (v2.4.0+)
 - **Additional Native Backends:** Direct HID/USB drivers for newly cataloged AIO and GPU edge displays.
-- **Per-Screen Slideshow UI:** Playlist editor and shuffle controls in the main dashboard (backend `SlideshowEnabled` / `SlideshowIntervalSec` already supported in `config.json`).
 - **Automated Layout Import/Export Presets:** One-click horizontal ↔ vertical layout adaptation templates in `FOXU // STUDIO`.
+- **Cloud Theme Favorites & Collections:** Local favorites/bookmarks synced cleanly with slideshow playlists.

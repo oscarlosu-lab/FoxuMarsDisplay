@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FoxuMarsDisplay: source-available SOEYI alternative for Mars Gaming VMAX USB LCD screens</title>
-<meta name="description" content="Free for personal use, ultra-lightweight Windows engine for Mars Gaming VMAX, SOEYI, MacroSilicon MS9132 and AIC USB LCD screens. 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, FOXU // STUDIO editor, ~0.6% CPU, zero-UAC install, 5 languages.">
+<meta name="description" content="Free for personal use, ultra-lightweight Windows engine for Mars Gaming VMAX, SOEYI, MacroSilicon MS9132 and AIC USB LCD screens. 15 languages + Arabic RTL, per-screen slideshow, 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, FOXU // STUDIO editor, ~0.6% CPU, zero-UAC install.">
 <meta name="keywords" content="Mars Gaming VMAX, SOEYI alternative, MS9132, MS912C, USB LCD PC case screen, AIO LCD, TURZX, theme store, hardware monitor, source available">
 <meta name="author" content="oscarlosu-lab">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, FOXU // STUDIO editor, ~0.6% CPU, zero-UAC install for USB LCD PC case screens.">
 <meta name="twitter:image" content="https://raw.githubusercontent.com/oscarlosu-lab/FoxuMarsDisplay/main/docs/images/hero-banner.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FoxuMarsDisplay","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"2.2.0","license":"https://github.com/oscarlosu-lab/FoxuMarsDisplay/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest","description":"Source-available engine for Mars Gaming VMAX, SOEYI, MacroSilicon MS9132, TURZX and AIC USB LCD screens with 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, per-game profiles, multi-GPU telemetry and FOXU // STUDIO editor."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"FoxuMarsDisplay","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"2.3.0","license":"https://github.com/oscarlosu-lab/FoxuMarsDisplay/blob/main/LICENSE","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest","description":"Source-available engine for Mars Gaming VMAX, SOEYI, MacroSilicon MS9132, TURZX and AIC USB LCD screens with 15 languages (Arabic RTL), quick EN/System switcher, per-screen theme slideshow, 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, per-game profiles, multi-GPU telemetry and FOXU // STUDIO editor."}
 </script>
 <style>
 /* Hallmark · redesign: full · genre: modern-minimal (inferred) · posture: restrained · surface: absolute · hero: headline, one sentence, actions · nav: top bar · footer: links · v2.0.0 */
@@ -176,9 +176,9 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
   <div class="wrap">
     <div>
       <h1 data-i18n="hero_title">Lighter engine for USB screens.</h1>
-      <p class="lead" data-i18n="lead">The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong>, <strong>TURZX</strong> and AIC USB LCD screens. 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, per-game profiles, multi-GPU telemetry, <strong>FOXU // STUDIO</strong> editor, around 0.6% CPU and no UAC prompt.</p>
+      <p class="lead" data-i18n="lead">The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong>, <strong>TURZX</strong> and AIC USB LCD screens. 15 languages with Arabic RTL and <strong>EN ↔ System</strong> switcher, per-screen theme slideshow, friendly UX, 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, per-game profiles, <strong>FOXU // STUDIO</strong> editor, around 0.6% CPU and no UAC prompt.</p>
       <div class="actions">
-        <a class="btn primary" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="btn_download">Download Setup v2.2.0</span></a>
+        <a class="btn primary" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="btn_download">Download Setup v2.3.0</span></a>
         <a class="btn" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay"><svg aria-hidden="true"><use href="#i-code"/></svg><span data-i18n="btn_github">View on GitHub</span></a>
         <a class="btn" href="https://ko-fi.com/oscarlosu"><svg aria-hidden="true"><use href="#i-cup"/></svg><span data-i18n="btn_kofi">Support on Ko-fi</span></a>
         <a class="btn" href="https://t.me/oscarlosu_lab" target="_blank" rel="noopener">Telegram</a>
@@ -188,7 +188,7 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
         <dt>RAM</dt><dd>~60 MB</dd>
         <dt data-i18n="s_themes">Cloud themes</dt><dd>799+</dd>
         <dt data-i18n="s_uac">UAC prompts</dt><dd data-i18n="s_uac_v">none</dd>
-        <dt data-i18n="s_langs">Languages</dt><dd>5</dd>
+        <dt data-i18n="s_langs">Languages</dt><dd data-i18n="s_langs_v">15 + RTL</dd>
       </dl>
     </div>
     <figure class="device">
@@ -224,6 +224,8 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
         <tr><th scope="row" data-i18n="r_qr">Wireless phone / tablet (QR)</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_qr">Yes (LAN MJPEG, no app)</td></tr>
         <tr><th scope="row" data-i18n="r_ha">Home Assistant / MQTT</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_ha">Yes (auto-discovery + REST)</td></tr>
         <tr><th scope="row" data-i18n="r_game">Per-game themes &amp; USB report</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_game">Yes (browser filter + --diagnose)</td></tr>
+        <tr><th scope="row" data-i18n="r_slide">Theme slideshow &amp; 15 languages</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_slide">Yes (shuffle + RTL + EN ↔ System)</td></tr>
+        <tr><th scope="row" data-i18n="r_ai_share">AI prompt studio &amp; theme sharing</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_ai_share">Yes (art / Midjourney / JSON + GitHub)</td></tr>
         <tr><th scope="row" data-i18n="r_src">Source-available</th><td data-i18n="v_no_lower">no</td><td class="us" data-i18n="v_lic">Non-Commercial Source-Available</td></tr>
       </tbody>
     </table>
@@ -236,7 +238,7 @@ button:disabled, input:disabled, select:disabled { opacity: 0.45; cursor: not-al
     <div>
       <h2 id="h-hw" data-i18n="h_hw">Screens it drives</h2>
       <p data-i18n="hw_text">Built for the small LCD panels that ship inside PC cases and AIO coolers. Windows 10 and Windows 11.</p>
-      <a class="btn primary" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="btn_download2">Get v2.2.0</span></a>
+      <a class="btn primary" href="https://github.com/oscarlosu-lab/FoxuMarsDisplay/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg><span data-i18n="btn_download2">Get v2.3.0</span></a>
     </div>
     <ul>
       <li><svg aria-hidden="true"><use href="#i-plug"/></svg>Mars Gaming VMAX</li>
@@ -269,9 +271,9 @@ const I18N = {
     nav_cmp: 'Compare',
     nav_hw: 'Hardware',
     hero_title: 'Lighter engine for USB screens.',
-    lead: 'The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong>, <strong>TURZX</strong> and AIC USB LCD screens. 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, per-game profiles, multi-GPU telemetry, <strong>FOXU // STUDIO</strong> editor, around 0.6% CPU and no UAC prompt.',
-    btn_download: 'Download Setup v2.2.0',
-    btn_download2: 'Get v2.2.0',
+    lead: 'The source-available SOEYI alternative (free for personal use) for <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong>, <strong>TURZX</strong> and AIC USB LCD screens. 15 languages with Arabic RTL and <strong>EN ↔ System</strong> switcher, per-screen theme slideshow, friendly UX, 799+ cloud themes, wireless QR phone panel, Home Assistant MQTT, per-game profiles, <strong>FOXU // STUDIO</strong> editor, around 0.6% CPU and no UAC prompt.',
+    btn_download: 'Download Setup v2.3.0',
+    btn_download2: 'Get v2.3.0',
     btn_github: 'View on GitHub',
     btn_kofi: 'Support on Ko-fi',
     s_cpu: 'CPU with two screens',
@@ -279,6 +281,7 @@ const I18N = {
     s_uac: 'UAC prompts',
     s_uac_v: 'none',
     s_langs: 'Languages',
+    s_langs_v: '15 + RTL',
     h_shots: 'Screenshots',
     cap1: 'Connected USB displays with live preview, brightness and rotation.',
     cap2: 'Cloud theme store with 799+ SOEYI, TURZX and community themes.',
@@ -303,6 +306,10 @@ const I18N = {
     v_ha: 'Yes (auto-discovery + REST)',
     r_game: 'Per-game themes & USB report',
     v_game: 'Yes (browser filter + --diagnose)',
+    r_slide: 'Theme slideshow & 15 languages',
+    v_slide: 'Yes (shuffle + RTL + EN ↔ System)',
+    r_ai_share: 'AI prompt studio & theme sharing',
+    v_ai_share: 'Yes (art / Midjourney / JSON + GitHub)',
     r_src: 'Source-available',
     v_lic: 'Non-Commercial Source-Available',
     h_hw: 'Screens it drives',
@@ -316,9 +323,9 @@ const I18N = {
     nav_cmp: 'Comparativa',
     nav_hw: 'Hardware',
     hero_title: 'Motor ligero para pantallas USB.',
-    lead: 'La alternativa source-available a SOEYI (gratuita para uso personal) para pantallas USB LCD <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong>, <strong>TURZX</strong> y AIC. 799+ temas en la nube, móvil/tablet inalámbrico por QR, Home Assistant MQTT, temas por juego, multi-GPU, editor <strong>FOXU // STUDIO</strong>, ~0,6 % de CPU y sin avisos UAC.',
-    btn_download: 'Descargar Instalador v2.2.0',
-    btn_download2: 'Descargar v2.2.0',
+    lead: 'La alternativa source-available a SOEYI (gratuita para uso personal) para pantallas USB LCD <strong>Mars Gaming VMAX</strong>, <strong>MacroSilicon MS9132</strong>, <strong>TURZX</strong> y AIC. 15 idiomas con árabe RTL y botón <strong>EN ↔ Sistema</strong>, presentación automática por pantalla, UX amigable, 799+ temas en la nube, móvil/tablet inalámbrico por QR, Home Assistant MQTT, editor <strong>FOXU // STUDIO</strong>, ~0,6 % de CPU y sin avisos UAC.',
+    btn_download: 'Descargar Instalador v2.3.0',
+    btn_download2: 'Descargar v2.3.0',
     btn_github: 'Ver en GitHub',
     btn_kofi: 'Apoyar en Ko-fi',
     s_cpu: 'CPU con dos pantallas',
@@ -326,6 +333,7 @@ const I18N = {
     s_uac: 'Avisos UAC',
     s_uac_v: 'ninguno',
     s_langs: 'Idiomas',
+    s_langs_v: '15 + RTL',
     h_shots: 'Capturas de pantalla',
     cap1: 'Pantallas USB conectadas con vista previa en vivo, brillo y rotación.',
     cap2: 'Tienda en la nube con 799+ temas SOEYI, TURZX y comunitarios.',
@@ -350,6 +358,10 @@ const I18N = {
     v_ha: 'Sí (auto-discovery + REST)',
     r_game: 'Temas por juego y reporte USB',
     v_game: 'Sí (filtro navegador + --diagnose)',
+    r_slide: 'Presentación y 15 idiomas',
+    v_slide: 'Sí (aleatorio + RTL + EN ↔ Sistema)',
+    r_ai_share: 'Estudio IA y compartir temas',
+    v_ai_share: 'Sí (arte / Midjourney / JSON + GitHub)',
     r_src: 'Código disponible',
     v_lic: 'Source-Available No Comercial',
     h_hw: 'Pantallas compatibles',

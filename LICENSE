@@ -41,15 +41,16 @@ Use the Software within any commercial organization or business environment.
 Use the Software to provide services to third parties.
 Reverse engineer the Software for the purpose of reproducing competing products.
 Circumvent any technical protection mechanisms implemented by the author.
-3. Artificial Intelligence Restrictions
-The Software, source code, assets, documentation, and associated materials may not be:
+3. Artificial Intelligence Restrictions (Author Exclusivity)
+The Software, source code, architecture, protocols, assets, documentation, and associated materials may not be:
 
-Used to train machine learning models.
-Used to train generative AI systems.
-Included in datasets for artificial intelligence.
-Used for code-generation systems.
-Used for automated code analysis intended for commercial purposes.
-Any AI-related use requires explicit prior written permission from oscarlosu-lab.
+Used to train or fine-tune machine learning models.
+Used to train or evaluate generative AI systems.
+Included in datasets, crawlers, or Text and Data Mining (TDM) pipelines for artificial intelligence.
+Copied, scraped, ingested, indexed, translated, reimplemented ("clean-room" or otherwise via AI), or replicated by any LLM, AI coding assistant, autonomous agent, or code-generation system.
+Used for automated code analysis or synthesis intended for third-party or commercial purposes.
+Any AI-related use requires explicit prior written permission signed by oscarlosu-lab.
+Only the author (oscarlosu-lab) retains rights to use AI systems on this codebase. All Text and Data Mining (TDM) rights are expressly reserved under Article 4(3) of EU Directive 2019/790 (CDSM) and equivalent laws worldwide.
 
 4. No Distribution Rights
 This License grants absolutely no rights to distribute the Software.

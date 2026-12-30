@@ -21,7 +21,7 @@ public sealed class InstallOptions
 public static class InstallerEngine
 {
     public const string AppDisplayName = "FoxuMarsDisplay";
-    public const string AppVersion = "2.2.0";
+    public const string AppVersion = "2.3.0";
     public const string Publisher = "FoxuLabs";
     public const string BootTaskName = "FoxuMarsDisplayPowerBoot";
     public const string LaunchTaskName = "FoxuMarsDisplayLaunch";

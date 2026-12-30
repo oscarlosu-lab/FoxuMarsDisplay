@@ -325,6 +325,76 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="DarkExpanderStyle" TargetType="Expander">
+            <Setter Property="Foreground" Value="#F7F5FC" />
+            <Setter Property="Background" Value="#120F1B" />
+            <Setter Property="BorderBrush" Value="#2E273F" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <StackPanel>
+                                <ToggleButton x:Name="HeaderToggle"
+                                              IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                              Cursor="Hand"
+                                              OverridesDefaultStyle="True">
+                                    <ToggleButton.Template>
+                                        <ControlTemplate TargetType="ToggleButton">
+                                            <Border x:Name="HdrBd"
+                                                    Background="#15121F"
+                                                    CornerRadius="7"
+                                                    Padding="12,10">
+                                                <DockPanel>
+                                                    <TextBlock x:Name="Arrow"
+                                                               DockPanel.Dock="Right"
+                                                               Text="▸"
+                                                               Foreground="#FF6419"
+                                                               FontSize="13"
+                                                               FontWeight="Bold"
+                                                               VerticalAlignment="Center"
+                                                               Margin="8,0,0,0" />
+                                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                                                      VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="HdrBd" Property="Background" Value="#211C2E" />
+                                                </Trigger>
+                                                <Trigger Property="IsChecked" Value="True">
+                                                    <Setter TargetName="Arrow" Property="Text" Value="▾" />
+                                                    <Setter TargetName="HdrBd" Property="CornerRadius" Value="7,7,0,0" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </ToggleButton.Template>
+                                    <ContentPresenter ContentSource="Header"
+                                                      TextElement.FontWeight="SemiBold"
+                                                      TextElement.Foreground="#F7F5FC" />
+                                </ToggleButton>
+                                <Border x:Name="ContentSite"
+                                        Visibility="Collapsed"
+                                        BorderBrush="#2E273F"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="12">
+                                    <ContentPresenter ContentSource="Content" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ContentSite" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

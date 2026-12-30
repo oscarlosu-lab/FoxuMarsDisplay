@@ -8,7 +8,7 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BgObsidian}"
         Foreground="{StaticResource TextPrimary}"
-        FontFamily="Segoe UI"
+        FontFamily="Segoe UI, Microsoft YaHei UI, Yu Gothic UI, Malgun Gothic, Nirmala UI"
         PreviewKeyDown="OnWindowPreviewKeyDown">
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" />
@@ -34,7 +34,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight">
                         <Image Source="pack://application:,,,/FoxuMarsDisplay;component/Resources/foxu_mars_icon_256.png"
                                Width="28" Height="28" Margin="0,0,10,0"
                                RenderOptions.BitmapScalingMode="HighQuality" />
@@ -42,11 +42,11 @@
                         <TextBlock Text=" // " FontSize="15" FontWeight="Bold" Foreground="{StaticResource SolarGold}" />
                         <TextBlock Text="MARS DISPLAY" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
                         <Border Background="#15121F" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="4" Padding="7,2" Margin="12,0,0,0">
-                            <TextBlock x:Name="TxtHeaderStatus" Text="MOTOR ACTIVO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource EmeraldLive}" />
+                            <TextBlock x:Name="TxtHeaderStatus" Text="{DynamicResource Str_EngineActive}" FontSize="10" FontWeight="Bold" Foreground="{StaticResource EmeraldLive}" />
                         </Border>
                     </StackPanel>
 
-                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#15121F" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Padding="12,4">
+                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#15121F" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Padding="12,4" FlowDirection="LeftToRight">
                         <TextBlock x:Name="TxtQuickTelemetry"
                                    FontFamily="Consolas"
                                    FontSize="12"
@@ -54,8 +54,9 @@
                                    Text="CPU --°C | GPU --°C | RAM --%" />
                     </Border>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-                        <Button x:Name="BtnElevate" Content="{DynamicResource Str_AdminPawnIO}" Height="28" Margin="0,0,8,0" Style="{StaticResource CyberButton}" Padding="10,0" Click="OnElevateClick" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" FlowDirection="LeftToRight" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="BtnQuickLangToggle" Content="🌐 EN ⇄ ES" Height="28" Margin="0,0,8,0" Style="{StaticResource CyberButton}" Padding="9,0" FontSize="11" FontWeight="SemiBold" Click="OnQuickLangToggleClick" />
+                        <Button x:Name="BtnElevate" Content="{DynamicResource Str_AdminPawnIO}" ToolTip="{DynamicResource Str_AdminTooltip}" Height="28" Margin="0,0,8,0" Style="{StaticResource CyberButton}" Padding="10,0" Click="OnElevateClick" />
                         <Button Content="─" Width="34" Height="28" Margin="0,0,4,0" Style="{StaticResource CyberButton}" Padding="0" Click="OnMinimizeClick" />
                         <Button Content="□" Width="34" Height="28" Margin="0,0,4,0" Style="{StaticResource CyberButton}" Padding="0" Click="OnMaximizeClick" />
                         <Button Content="✕" Width="34" Height="28" Style="{StaticResource AccentButton}" Padding="0" Click="OnCloseClick" />
@@ -79,13 +80,14 @@
                             <RadioButton x:Name="NavCloud" Content="{DynamicResource Str_NavCloud}" Style="{StaticResource NavTabRadio}" Checked="OnNavChecked" />
                             <RadioButton x:Name="NavTelemetry" Content="{DynamicResource Str_NavTelemetry}" Style="{StaticResource NavTabRadio}" Checked="OnNavChecked" />
                             <RadioButton x:Name="NavSystem" Content="{DynamicResource Str_NavSystem}" Style="{StaticResource NavTabRadio}" Checked="OnNavChecked" />
-                            <Button x:Name="BtnOpenStudio" Content="🎨 Editor de Temas" Margin="12,12,12,0" Height="34" Style="{StaticResource AccentButton}" Click="OnOpenThemeEditorClick" />
+                            <Button x:Name="BtnOpenStudio" Content="{DynamicResource Str_OpenStudio}" Margin="12,12,12,0" Height="34" Style="{StaticResource AccentButton}" Click="OnOpenThemeEditorClick" />
+                            <Button x:Name="BtnOpenAiPrompt" Content="{DynamicResource Str_OpenAiPrompt}" Margin="12,8,12,0" Height="32" Style="{StaticResource CyberButton}" Click="OnOpenAiPromptClick" />
                         </StackPanel>
 
                         <Border DockPanel.Dock="Bottom" Margin="12,0" Padding="10" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6">
                             <StackPanel>
-                                <TextBlock Text="IPC NAMED PIPE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource FoxuEmber}" />
-                                <TextBlock Text="FoxuMarsDisplay_IPC_v1" FontSize="10" FontFamily="Consolas" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0" />
+                                <TextBlock Text="FoxuMarsDisplay" FontSize="11" FontWeight="Bold" Foreground="{StaticResource FoxuEmber}" FlowDirection="LeftToRight" />
+                                <TextBlock x:Name="TxtSidebarVersion" Text="Version v2.3.0" FontSize="10" Foreground="{StaticResource TextMuted}" Margin="0,2,0,0" />
                             </StackPanel>
                         </Border>
                     </DockPanel>
@@ -115,7 +117,7 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <!-- Live Hardware Bezel Preview -->
-                                                <Border Width="136" Height="164" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="2" CornerRadius="6" Padding="4" Margin="0,0,16,0" Cursor="Hand" ToolTip="{DynamicResource Str_ClickToZoom}" Tag="{Binding}" MouseLeftButtonUp="OnPreviewImageClick">
+                                                <Border Width="136" Height="164" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="2" CornerRadius="6" Padding="4" Margin="0,0,16,0" Cursor="Hand" FlowDirection="LeftToRight" ToolTip="{DynamicResource Str_ClickToZoom}" Tag="{Binding}" MouseLeftButtonUp="OnPreviewImageClick">
                                                     <Image Source="{Binding PreviewImage}" Stretch="Uniform" />
                                                 </Border>
 
@@ -123,7 +125,7 @@
                                                     <DockPanel Margin="0,0,0,6">
                                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding ScreenTitle}" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimary}" />
-                                                            <Border Background="#211C2E" BorderBrush="{StaticResource FoxuEmber}" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0">
+                                                            <Border Background="#211C2E" BorderBrush="{StaticResource FoxuEmber}" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="10,0,0,0" FlowDirection="LeftToRight">
                                                                 <TextBlock Text="{Binding ResolutionText}" FontSize="12" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" />
                                                             </Border>
                                                             <Border Background="#1E182B" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="4" Padding="8,2" Margin="8,0,0,0">
@@ -202,7 +204,10 @@
                         <!-- Step 1: Target Screen Selector Banner -->
                         <Border Grid.Row="0" Background="{StaticResource BgCard}" BorderBrush="{StaticResource FoxuEmber}" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,10">
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Content="{DynamicResource Str_Scan}" Style="{StaticResource CyberButton}" Click="OnRescanGalleryClick" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <Button x:Name="BtnShareThemeGallery" Content="{DynamicResource Str_ShareThemeBtn}" Style="{StaticResource AccentButton}" Click="OnShareThemeClick" Margin="0,0,8,0" />
+                                    <Button Content="{DynamicResource Str_Scan}" Style="{StaticResource CyberButton}" Click="OnRescanGalleryClick" />
+                                </StackPanel>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="{DynamicResource Str_StepSelectScreen}" FontSize="11" FontWeight="Bold" Foreground="{StaticResource SolarGold}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                     <WrapPanel x:Name="GalleryScreenPills" VerticalAlignment="Center" />
@@ -228,15 +233,15 @@
                                       FontSize="13"
                                       FontWeight="SemiBold"
                                       VerticalAlignment="Center"
-                                      Content="✅ Solo compatibles con esta pantalla (0)" />
+                                      Content="{DynamicResource Str_OnlyCompatibleFmt}" />
                         </DockPanel>
 
                         <!-- Advanced Orientation Pills (only visible when showing other sizes) -->
                         <WrapPanel x:Name="GalleryExtraOrientPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,10">
-                            <RadioButton x:Name="FilterAll" Content="Todos (0)" IsChecked="True" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
-                            <RadioButton x:Name="FilterVertical" Content="↕ Vertical (0)" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
-                            <RadioButton x:Name="FilterHorizontal" Content="↔ Horizontal (0)" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
-                            <RadioButton x:Name="FilterSquare" Content="▢ Cuadrado (0)" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="FilterAll" Content="" IsChecked="True" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="FilterVertical" Content="" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="FilterHorizontal" Content="" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="FilterSquare" Content="" Style="{StaticResource FilterPillRadio}" Checked="OnOrientationFilterChanged" Margin="0,0,6,6" />
                         </WrapPanel>
 
                         <ListBox x:Name="GalleryList" Grid.Row="3" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -264,7 +269,7 @@
                                 <DataTemplate>
                                     <Border Width="216" Style="{StaticResource ThemeCardBorder}" Opacity="{Binding CardOpacity}">
                                         <StackPanel>
-                                            <Border Height="162" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Margin="0,0,0,8" ClipToBounds="True" Cursor="Hand" ToolTip="{DynamicResource Str_ClickToZoom}" Tag="{Binding}" MouseLeftButtonUp="OnPreviewImageClick">
+                                            <Border Height="162" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Margin="0,0,0,8" ClipToBounds="True" Cursor="Hand" FlowDirection="LeftToRight" ToolTip="{DynamicResource Str_ClickToZoom}" Tag="{Binding}" MouseLeftButtonUp="OnPreviewImageClick">
                                                 <Grid>
                                                     <TextBlock Text="{Binding MetaText}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" FontFamily="Consolas" Foreground="#4A3F63" TextWrapping="Wrap" TextAlignment="Center" Margin="8" />
                                                     <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" />
@@ -307,6 +312,7 @@
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                                     <TextBlock x:Name="TxtCloudStatus" VerticalAlignment="Center" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" Text="{DynamicResource Str_Ready}" Margin="0,0,10,0" />
+                                    <Button x:Name="BtnShareThemeCloud" Content="{DynamicResource Str_ShareThemeBtn}" Style="{StaticResource AccentButton}" Click="OnShareThemeClick" Margin="0,0,8,0" />
                                     <Button Content="{DynamicResource Str_Update}" Style="{StaticResource CyberButton}" Click="OnReloadCloudClick" />
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -339,15 +345,15 @@
                                       FontSize="13"
                                       FontWeight="SemiBold"
                                       VerticalAlignment="Center"
-                                      Content="✅ Solo compatibles con esta pantalla (0)" />
+                                      Content="{DynamicResource Str_OnlyCompatibleFmt}" />
                         </DockPanel>
 
                         <!-- Advanced Orientation Pills (only visible when showing other sizes) -->
                         <WrapPanel x:Name="CloudExtraOrientPanel" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,10">
-                            <RadioButton x:Name="CloudFilterAll" Content="Todos (0)" IsChecked="True" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
-                            <RadioButton x:Name="CloudFilterVertical" Content="↕ Vertical (0)" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
-                            <RadioButton x:Name="CloudFilterHorizontal" Content="↔ Horizontal (0)" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
-                            <RadioButton x:Name="CloudFilterSquare" Content="▢ Cuadrado (0)" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="CloudFilterAll" Content="" IsChecked="True" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="CloudFilterVertical" Content="" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="CloudFilterHorizontal" Content="" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
+                            <RadioButton x:Name="CloudFilterSquare" Content="" Style="{StaticResource FilterPillRadio}" Checked="OnCloudFilterChanged" Margin="0,0,6,6" />
                         </WrapPanel>
 
                         <ListBox x:Name="CloudList" Grid.Row="3" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -375,7 +381,7 @@
                                 <DataTemplate>
                                     <Border Width="216" Style="{StaticResource ThemeCardBorder}" Opacity="{Binding CardOpacity}">
                                         <StackPanel>
-                                            <Border Height="162" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Margin="0,0,0,8" ClipToBounds="True" Cursor="Hand" ToolTip="{DynamicResource Str_ClickToZoom}" Tag="{Binding}" MouseLeftButtonUp="OnPreviewImageClick">
+                                            <Border Height="162" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Margin="0,0,0,8" ClipToBounds="True" Cursor="Hand" FlowDirection="LeftToRight" ToolTip="{DynamicResource Str_ClickToZoom}" Tag="{Binding}" MouseLeftButtonUp="OnPreviewImageClick">
                                                 <Grid>
                                                     <TextBlock Text="{Binding MetaText}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" FontFamily="Consolas" Foreground="#4A3F63" TextWrapping="Wrap" TextAlignment="Center" Margin="8" />
                                                     <Image Source="{Binding ThumbnailImage}" Stretch="Uniform" />
@@ -410,30 +416,30 @@
                                 <Border Width="260" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,12,12">
                                     <StackPanel>
                                         <TextBlock Text="CPU" FontSize="12" FontWeight="Bold" Foreground="{StaticResource MarsCrimson}" />
-                                        <TextBlock x:Name="TxtTelCpuTemp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" />
-                                        <TextBlock x:Name="TxtTelCpuSub" Text="Uso: --% | Potencia: -- W" FontSize="12" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock x:Name="TxtTelCpuTemp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                        <TextBlock x:Name="TxtTelCpuSub" Text="{DynamicResource Str_TelSubPlaceholder}" FontSize="12" Foreground="{StaticResource TextMuted}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Width="260" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,12,12">
                                     <StackPanel>
-                                        <TextBlock Text="GPU (NVML)" FontSize="12" FontWeight="Bold" Foreground="{StaticResource SolarGold}" />
-                                        <TextBlock x:Name="TxtTelGpuTemp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" />
-                                        <TextBlock x:Name="TxtTelGpuSub" Text="Uso: --% | Potencia: -- W" FontSize="12" Foreground="{StaticResource TextMuted}" />
-                                        <TextBlock x:Name="TxtTelFps" Text="FPS: --" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" Margin="0,4,0,0" />
+                                        <TextBlock Text="{DynamicResource Str_TelGpuTitle}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource SolarGold}" />
+                                        <TextBlock x:Name="TxtTelGpuTemp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                        <TextBlock x:Name="TxtTelGpuSub" Text="{DynamicResource Str_TelSubPlaceholder}" FontSize="12" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock x:Name="TxtTelFps" Text="{DynamicResource Str_TelFpsPlaceholder}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" Margin="0,4,0,0" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
                                     </StackPanel>
                                 </Border>
                                 <Border x:Name="CardGpu2" Visibility="Collapsed" Width="260" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,12,12">
                                     <StackPanel>
                                         <TextBlock x:Name="TxtTelGpu2Title" Text="GPU 2" FontSize="12" FontWeight="Bold" Foreground="{StaticResource SolarGold}" />
-                                        <TextBlock x:Name="TxtTelGpu2Temp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" />
-                                        <TextBlock x:Name="TxtTelGpu2Sub" Text="Uso: --% | Potencia: -- W | VRAM: --%" FontSize="12" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock x:Name="TxtTelGpu2Temp" Text="-- °C" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                        <TextBlock x:Name="TxtTelGpu2Sub" Text="{DynamicResource Str_TelGpu2Placeholder}" FontSize="12" Foreground="{StaticResource TextMuted}" />
                                     </StackPanel>
                                 </Border>
                                 <Border Width="260" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,12,12">
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource Str_MemNet}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PlasmaViolet}" />
-                                        <TextBlock x:Name="TxtTelRam" Text="-- %" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" />
-                                        <TextBlock x:Name="TxtTelNet" Text="↓ -- KB/s | ↑ -- KB/s" FontSize="12" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock x:Name="TxtTelRam" Text="-- %" FontSize="28" FontWeight="Bold" FontFamily="Consolas" Foreground="{StaticResource TextPrimary}" Margin="0,6,0,2" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
+                                        <TextBlock x:Name="TxtTelNet" Text="↓ -- KB/s | ↑ -- KB/s" FontSize="12" Foreground="{StaticResource TextMuted}" FlowDirection="LeftToRight" HorizontalAlignment="Left" />
                                     </StackPanel>
                                 </Border>
                             </WrapPanel>
@@ -442,24 +448,17 @@
 
                     <!-- TAB 5: SISTEMA -->
                     <ScrollViewer x:Name="PageSystem" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
-                        <StackPanel MaxWidth="620" HorizontalAlignment="Left">
+                        <StackPanel MaxWidth="700" HorizontalAlignment="Left">
                             <TextBlock Text="{DynamicResource Str_SysTitle}" FontSize="16" FontWeight="Bold" Margin="0,0,0,14" />
                             <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="8" Padding="16">
                                 <StackPanel>
                                     <DockPanel Margin="0,0,0,12">
                                         <TextBlock Text="{DynamicResource Str_LanguageLabel}" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                        <ComboBox x:Name="CmbLanguage" Width="260" HorizontalAlignment="Right" SelectionChanged="OnLanguageChanged">
-                                            <ComboBoxItem Tag="auto" Content="{DynamicResource Str_LangAuto}" />
-                                            <ComboBoxItem Tag="es" Content="Español (ES)" />
-                                            <ComboBoxItem Tag="en" Content="English (EN)" />
-                                            <ComboBoxItem Tag="fr" Content="Français (FR)" />
-                                            <ComboBoxItem Tag="de" Content="Deutsch (DE)" />
-                                            <ComboBoxItem Tag="pt" Content="Português (PT)" />
-                                        </ComboBox>
+                                        <ComboBox x:Name="CmbLanguage" Width="280" HorizontalAlignment="Right" SelectionChanged="OnLanguageChanged" />
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,12">
-                                        <TextBlock x:Name="TxtFpsLabel" Text="FPS Animación: 12 FPS" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                        <Slider x:Name="SldTargetFps" Minimum="5" Maximum="30" Width="260" HorizontalAlignment="Right" ValueChanged="OnTargetFpsChanged" />
+                                        <TextBlock x:Name="TxtFpsLabel" Text="{DynamicResource Str_FpsLabelFmt}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                        <Slider x:Name="SldTargetFps" Minimum="5" Maximum="30" Width="280" HorizontalAlignment="Right" ValueChanged="OnTargetFpsChanged" />
                                     </DockPanel>
                                     <CheckBox x:Name="ChkPauseFullscreen" Content="{DynamicResource Str_PauseFullscreen}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" Click="OnSystemFlagsChanged" />
                                     <CheckBox x:Name="ChkMinimizeToTray" Content="{DynamicResource Str_MinimizeToTray}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" Click="OnSystemFlagsChanged" />
@@ -477,7 +476,7 @@
                                                 </StackPanel>
                                             </DockPanel>
                                             <DockPanel>
-                                                <TextBlock x:Name="TxtNightLevelLabel" Text="Brillo nocturno: 30%" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" />
+                                                <TextBlock x:Name="TxtNightLevelLabel" Text="{DynamicResource Str_NightLevelFmt}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" />
                                                 <Slider x:Name="SldNightBrightness" Minimum="5" Maximum="100" Width="220" HorizontalAlignment="Right" ValueChanged="OnNightBrightnessSliderChanged" />
                                             </DockPanel>
                                         </StackPanel>
@@ -501,15 +500,30 @@
                                         </StackPanel>
                                     </Border>
 
-                                    <DockPanel Margin="0,0,0,12">
-                                        <TextBlock x:Name="TxtLyricsOffsetLabel" Text="Desfase letras: 0 ms" VerticalAlignment="Center" FontWeight="SemiBold" />
-                                        <Slider x:Name="SldLyricsOffset" Minimum="-5000" Maximum="5000" TickFrequency="100" IsSnapToTickEnabled="True" Width="260" HorizontalAlignment="Right" ValueChanged="OnLyricsOffsetChanged" />
-                                    </DockPanel>
-
-                                    <DockPanel Margin="0,0,0,14">
-                                        <CheckBox x:Name="ChkHttpRemote" Content="{DynamicResource Str_HttpRemoteEnable}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" Click="OnHttpRemoteToggled" />
-                                        <Button x:Name="BtnOpenHttpRemote" DockPanel.Dock="Right" Content="{DynamicResource Str_HttpRemoteOpen}" Style="{StaticResource CyberButton}" Padding="10,4" HorizontalAlignment="Right" Click="OnOpenHttpRemoteClick" />
-                                    </DockPanel>
+                                    <!-- PER-SCREEN SLIDESHOW / CAROUSEL -->
+                                    <Border Background="#120F1B" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource Str_SlideshowTitle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                            <ComboBox x:Name="CmbSlideshowScreen" Margin="0,0,0,6" SelectionChanged="OnSlideshowScreenChanged" />
+                                            <CheckBox x:Name="ChkSlideshowEnabled" Content="{DynamicResource Str_SlideshowEnable}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,6" Click="OnSlideshowConfigChanged" />
+                                            <DockPanel Margin="0,0,0,6">
+                                                <CheckBox x:Name="ChkSlideshowShuffle" DockPanel.Dock="Right" Content="{DynamicResource Str_SlideshowShuffle}" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" Click="OnSlideshowConfigChanged" />
+                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                    <TextBlock Text="{DynamicResource Str_SlideshowIntervalLabel}" Foreground="{StaticResource TextMuted}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    <ComboBox x:Name="CmbSlideshowInterval" Width="120" SelectionChanged="OnSlideshowIntervalChanged" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <ListBox x:Name="LstSlideshowThemes" Height="92" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" Margin="0,0,0,6" DisplayMemberPath="Label" />
+                                            <WrapPanel Margin="0,0,0,4">
+                                                <Button x:Name="BtnSlideshowAdd" Content="{DynamicResource Str_SlideshowAddTheme}" Style="{StaticResource AccentButton}" Padding="10,4" Margin="0,0,6,4" Click="OnAddSlideshowThemeClick" />
+                                                <Button x:Name="BtnSlideshowUp" Content="{DynamicResource Str_SlideshowMoveUp}" Style="{StaticResource CyberButton}" Padding="10,4" Margin="0,0,4,4" Click="OnMoveSlideshowUpClick" />
+                                                <Button x:Name="BtnSlideshowDown" Content="{DynamicResource Str_SlideshowMoveDown}" Style="{StaticResource CyberButton}" Padding="10,4" Margin="0,0,6,4" Click="OnMoveSlideshowDownClick" />
+                                                <Button x:Name="BtnSlideshowRemove" Content="{DynamicResource Str_SlideshowRemoveTheme}" Style="{StaticResource CyberButton}" Padding="10,4" Margin="0,0,6,4" Click="OnRemoveSlideshowThemeClick" />
+                                                <Button x:Name="BtnSlideshowNext" Content="{DynamicResource Str_SlideshowNextNow}" Style="{StaticResource CyberButton}" Padding="10,4" Margin="0,0,0,4" Click="OnNextSlideshowNowClick" />
+                                            </WrapPanel>
+                                            <TextBlock x:Name="TxtSlideshowHint" FontSize="11" Foreground="{StaticResource TextMuted}" Text="{DynamicResource Str_SlideshowNeedTwoHint}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
 
                                     <Border Background="#120F1B" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
                                         <StackPanel>
@@ -556,9 +570,9 @@
                                                 <StackPanel Margin="0,0,12,0">
                                                     <WrapPanel Margin="0,0,0,6">
                                                         <TextBlock Text="{DynamicResource Str_WirelessPortLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
-                                                        <TextBox x:Name="TxtWirelessPort" Width="72" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" Margin="0,0,10,0" />
+                                                        <TextBox x:Name="TxtWirelessPort" Width="72" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" Margin="0,0,10,0" FlowDirection="LeftToRight" />
                                                         <TextBlock Text="{DynamicResource Str_WirelessResLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
-                                                        <ComboBox x:Name="CmbWirelessRes" Width="116" SelectionChanged="OnWirelessPanelSettingsChanged">
+                                                        <ComboBox x:Name="CmbWirelessRes" Width="116" SelectionChanged="OnWirelessPanelSettingsChanged" FlowDirection="LeftToRight">
                                                             <ComboBoxItem Tag="480x800" Content="480x800" />
                                                             <ComboBoxItem Tag="800x480" Content="800x480" />
                                                             <ComboBoxItem Tag="360x960" Content="360x960" />
@@ -570,66 +584,85 @@
                                                         <Button Content="{DynamicResource Str_GamePickTheme}" Style="{StaticResource CyberButton}" Padding="8,4" Margin="0,0,6,0" Click="OnPickWirelessThemeClick" />
                                                         <Button Content="{DynamicResource Str_WirelessRegenToken}" Style="{StaticResource CyberButton}" Padding="8,4" Click="OnRegenWirelessTokenClick" />
                                                     </WrapPanel>
-                                                    <TextBlock x:Name="TxtWirelessUrl" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" TextWrapping="Wrap" Margin="0,0,0,4" />
+                                                    <TextBlock x:Name="TxtWirelessUrl" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource SolarGold}" TextWrapping="Wrap" Margin="0,0,0,4" FlowDirection="LeftToRight" />
                                                     <TextBlock x:Name="TxtWirelessClients" FontSize="11" Foreground="{StaticResource TextMuted}" Margin="0,0,0,4" />
                                                     <TextBlock Text="{DynamicResource Str_WirelessScanHint}" FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" />
                                                 </StackPanel>
-                                                <Border Grid.Column="1" Background="White" CornerRadius="6" Padding="6" Width="132" Height="132" VerticalAlignment="Top">
+                                                <Border Grid.Column="1" Background="White" CornerRadius="6" Padding="6" Width="132" Height="132" VerticalAlignment="Top" FlowDirection="LeftToRight">
                                                     <Image x:Name="ImgWirelessQr" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" />
                                                 </Border>
                                             </Grid>
                                         </StackPanel>
                                     </Border>
 
-                                    <Border Background="#120F1B" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
-                                        <StackPanel>
-                                            <TextBlock Text="{DynamicResource Str_MqttTitle}" FontWeight="SemiBold" Margin="0,0,0,6" />
-                                            <CheckBox x:Name="ChkMqttEnabled" Content="{DynamicResource Str_MqttEnable}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,6" />
-                                            <Grid Margin="0,0,0,6">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="70" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{DynamicResource Str_MqttHostLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
-                                                <TextBox x:Name="TxtMqttHost" Grid.Column="1" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
-                                                <TextBlock Grid.Column="2" Text="{DynamicResource Str_MqttPortLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
-                                                <TextBox x:Name="TxtMqttPort" Grid.Column="3" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
-                                                <CheckBox x:Name="ChkMqttTls" Grid.Column="4" Content="{DynamicResource Str_MqttTls}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" Margin="8,0,0,0" />
-                                            </Grid>
-                                            <Grid Margin="0,0,0,6">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="52" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{DynamicResource Str_MqttUserLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
-                                                <TextBox x:Name="TxtMqttUser" Grid.Column="1" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
-                                                <TextBlock Grid.Column="2" Text="{DynamicResource Str_MqttPassLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
-                                                <PasswordBox x:Name="PwdMqttPass" Grid.Column="3" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
-                                                <TextBlock Grid.Column="4" Text="{DynamicResource Str_MqttIntervalLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
-                                                <TextBox x:Name="TxtMqttInterval" Grid.Column="5" Padding="5,3" Background="#15121F" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" />
-                                            </Grid>
-                                            <DockPanel Margin="0,0,0,4">
-                                                <CheckBox x:Name="ChkMqttDiscovery" Content="{DynamicResource Str_MqttDiscovery}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" />
-                                                <Button x:Name="BtnSaveMqtt" DockPanel.Dock="Right" Content="{DynamicResource Str_MqttSaveBtn}" Style="{StaticResource AccentButton}" Padding="10,4" HorizontalAlignment="Right" Click="OnSaveMqttClick" />
-                                            </DockPanel>
-                                            <TextBlock x:Name="TxtMqttStatus" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
-
-                                    <WrapPanel>
+                                    <WrapPanel Margin="0,0,0,10">
                                         <Button Content="{DynamicResource Str_DiagnoseUsb}" Style="{StaticResource CyberButton}" Margin="0,0,10,8" Click="OnDiagnoseUsbClick" />
-                                        <Button Content="{DynamicResource Str_ClearCache}" Style="{StaticResource CyberButton}" Margin="0,0,10,8" Click="OnClearCacheClick" />
-                                        <Button Content="{DynamicResource Str_KillSoeyi}" Style="{StaticResource AccentButton}" Margin="0,0,10,8" Click="OnKillSoeyiClick" />
                                         <Button x:Name="BtnCheckUpdates" Content="{DynamicResource Str_CheckUpdates}" Style="{StaticResource CyberButton}" Margin="0,0,0,8" Click="OnCheckUpdatesClick" />
                                     </WrapPanel>
-                                    <TextBlock x:Name="TxtUpdateStatus" FontSize="12" FontFamily="Consolas" Foreground="{StaticResource TextMuted}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="TxtUpdateStatus" FontSize="12" Foreground="{StaticResource TextMuted}" Margin="0,0,0,12" TextWrapping="Wrap" />
+
+                                    <!-- ADVANCED & INTEGRATIONS (COLLAPSED BY DEFAULT FOR NORMAL USERS) -->
+                                    <Expander x:Name="ExpAdvanced" Style="{StaticResource DarkExpanderStyle}" IsExpanded="False" Header="{DynamicResource Str_AdvancedSection}">
+                                        <StackPanel>
+                                            <DockPanel Margin="0,0,0,12">
+                                                <TextBlock x:Name="TxtLyricsOffsetLabel" Text="{DynamicResource Str_LyricsOffsetFmt}" VerticalAlignment="Center" FontWeight="SemiBold" />
+                                                <Slider x:Name="SldLyricsOffset" Minimum="-5000" Maximum="5000" TickFrequency="100" IsSnapToTickEnabled="True" Width="260" HorizontalAlignment="Right" ValueChanged="OnLyricsOffsetChanged" />
+                                            </DockPanel>
+
+                                            <DockPanel Margin="0,0,0,12">
+                                                <CheckBox x:Name="ChkHttpRemote" Content="{DynamicResource Str_HttpRemoteEnable}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" Click="OnHttpRemoteToggled" />
+                                                <Button x:Name="BtnOpenHttpRemote" DockPanel.Dock="Right" Content="{DynamicResource Str_HttpRemoteOpen}" Style="{StaticResource CyberButton}" Padding="10,4" HorizontalAlignment="Right" Click="OnOpenHttpRemoteClick" />
+                                            </DockPanel>
+
+                                            <Border Background="#15121F" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
+                                                <StackPanel>
+                                                    <TextBlock Text="{DynamicResource Str_MqttTitle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                                    <CheckBox x:Name="ChkMqttEnabled" Content="{DynamicResource Str_MqttEnable}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,6" />
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="70" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{DynamicResource Str_MqttHostLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
+                                                        <TextBox x:Name="TxtMqttHost" Grid.Column="1" Padding="5,3" Background="#120F1B" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" FlowDirection="LeftToRight" />
+                                                        <TextBlock Grid.Column="2" Text="{DynamicResource Str_MqttPortLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
+                                                        <TextBox x:Name="TxtMqttPort" Grid.Column="3" Padding="5,3" Background="#120F1B" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" FlowDirection="LeftToRight" />
+                                                        <CheckBox x:Name="ChkMqttTls" Grid.Column="4" Content="{DynamicResource Str_MqttTls}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" Margin="8,0,0,0" />
+                                                    </Grid>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="52" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{DynamicResource Str_MqttUserLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,6,0" />
+                                                        <TextBox x:Name="TxtMqttUser" Grid.Column="1" Padding="5,3" Background="#120F1B" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" FlowDirection="LeftToRight" />
+                                                        <TextBlock Grid.Column="2" Text="{DynamicResource Str_MqttPassLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
+                                                        <PasswordBox x:Name="PwdMqttPass" Grid.Column="3" Padding="5,3" Background="#120F1B" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" FlowDirection="LeftToRight" />
+                                                        <TextBlock Grid.Column="4" Text="{DynamicResource Str_MqttIntervalLabel}" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" FontSize="12" Margin="8,0,6,0" />
+                                                        <TextBox x:Name="TxtMqttInterval" Grid.Column="5" Padding="5,3" Background="#120F1B" Foreground="{StaticResource TextPrimary}" BorderBrush="{StaticResource BorderHairline}" FlowDirection="LeftToRight" />
+                                                    </Grid>
+                                                    <DockPanel Margin="0,0,0,4">
+                                                        <CheckBox x:Name="ChkMqttDiscovery" Content="{DynamicResource Str_MqttDiscovery}" VerticalAlignment="Center" Foreground="{StaticResource TextPrimary}" />
+                                                        <Button x:Name="BtnSaveMqtt" DockPanel.Dock="Right" Content="{DynamicResource Str_MqttSaveBtn}" Style="{StaticResource AccentButton}" Padding="10,4" HorizontalAlignment="Right" Click="OnSaveMqttClick" />
+                                                    </DockPanel>
+                                                    <TextBlock x:Name="TxtMqttStatus" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap" FlowDirection="LeftToRight" />
+                                                </StackPanel>
+                                            </Border>
+
+                                            <WrapPanel Margin="0,0,0,8">
+                                                <Button Content="{DynamicResource Str_ClearCache}" Style="{StaticResource CyberButton}" Margin="0,0,10,4" Click="OnClearCacheClick" />
+                                                <Button Content="{DynamicResource Str_KillSoeyi}" Style="{StaticResource AccentButton}" Margin="0,0,0,4" Click="OnKillSoeyiClick" />
+                                            </WrapPanel>
+                                            <TextBlock Text="{DynamicResource Str_AdvancedIpcInfo}" FontSize="11" FontFamily="Consolas" Foreground="{StaticResource TextMuted}" FlowDirection="LeftToRight" />
+                                        </StackPanel>
+                                    </Expander>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -670,7 +703,7 @@
                                        Foreground="{StaticResource TextMuted}" />
                         </DockPanel>
 
-                        <Border Grid.Row="1" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Padding="6">
+                        <Border Grid.Row="1" Background="#0D0B12" BorderBrush="#2E273F" BorderThickness="1" CornerRadius="6" Padding="6" FlowDirection="LeftToRight">
                             <Image x:Name="ImgLightbox" Stretch="Uniform" MaxHeight="580" MaxWidth="900" />
                         </Border>
                     </Grid>

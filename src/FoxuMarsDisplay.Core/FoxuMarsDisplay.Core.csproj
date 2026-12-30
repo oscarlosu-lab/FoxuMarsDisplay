@@ -7,9 +7,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
-    <Version>2.2.0</Version>
+    <Version>2.3.0</Version>
     <Product>FoxuMarsDisplay</Product>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="FoxuMarsDisplay.Core.Tests" />
+  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Themes\hf_verified_resolutions.json" />

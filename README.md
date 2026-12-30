@@ -12,10 +12,10 @@
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078D4)](#download--install)
 [![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)](#build--test-from-source)
 [![SkiaSharp](https://img.shields.io/badge/render-SkiaSharp-B57BFF)](#key-features)
-[![Languages](https://img.shields.io/badge/languages-5%20auto--detected-3EE08F)](#key-features)
+[![Languages](https://img.shields.io/badge/languages-15%20auto--detected%20%2B%20RTL-3EE08F)](#key-features)
 [![Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/oscarlosu)
 
-> **FoxuMarsDisplay v2.2.0** is a free for personal use, source-available, ultra-lightweight Windows engine that drives **Mars Gaming VMAX**, **SOEYI**, **MacroSilicon MS912C / MS9132**, **TURZX / Turing (Serial & WinUSB)**, **ArtInChip**, **Thermalright / ChiZhu / MiraBox**, and an expanded USB display catalog — with a built-in **cloud theme store (`799+` curated themes in `catalog_v2.json`)**, **wireless phone/tablet secondary display via QR code**, **Home Assistant MQTT auto-discovery & `/api/homeassistant`**, **per-game automatic theme profiles with browser exclusion**, **multi-GPU (`gpu2.*`/`gpu3.*`) & lightweight FPS sensors**, **1-click USB diagnostic reports (`--diagnose`)**, **native MP4 video backgrounds**, **WASAPI 16-band audio FFT**, **LRCLIB synced lyrics with ms offset**, **manual weather city selector**, **automatic night brightness**, **local Web/REST remote control**, **integrated `FOXU // STUDIO` WYSIWYG rich-text Theme Editor**, **zero-UAC permanent install**, **~0.6 % CPU**, **~60 MB RAM** and **5 auto-detected languages**. No SOEYI software required.
+> **FoxuMarsDisplay v2.3.0** is a free for personal use, source-available, ultra-lightweight Windows engine that drives **Mars Gaming VMAX**, **SOEYI**, **MacroSilicon MS912C / MS9132**, **TURZX / Turing (Serial & WinUSB)**, **ArtInChip**, **Thermalright / ChiZhu / MiraBox**, and an expanded USB display catalog — with **15 auto-detected languages (including Arabic RTL)** and an always-visible **`EN ↔ System` quick language switcher**, a **friendly UX overhaul** with collapsed *Advanced & Integrations*, a **per-screen automatic theme slideshow editor** (intervals, reorder, shuffle, *Next Now*), a built-in **cloud theme store (`799+` curated themes in `catalog_v2.json`)**, **wireless phone/tablet secondary display via QR code**, **Home Assistant MQTT auto-discovery & `/api/homeassistant`**, **per-game automatic theme profiles with browser exclusion**, **multi-GPU (`gpu2.*`/`gpu3.*`) & lightweight FPS sensors**, **1-click USB diagnostic reports (`--diagnose`)**, **native MP4 video backgrounds**, **WASAPI 16-band audio FFT**, **LRCLIB synced lyrics with ms offset**, **manual weather city selector**, **automatic night brightness**, **local Web/REST remote control**, **integrated `FOXU // STUDIO` WYSIWYG rich-text Theme Editor**, **zero-UAC permanent install**, **~0.6 % CPU**, and **~60 MB RAM**. No SOEYI software required.
 
 ---
 
@@ -60,8 +60,9 @@
 | Home Assistant / MQTT auto-discovery | no | **Yes — MQTT 3.1.1 + `/api/homeassistant`** |
 | Per-game themes & browser exclusion | no | **Yes — `GameThemeRules` + Game Mode** |
 | 1-click USB diagnostics (`--diagnose`) | no | **Yes — masked read-only reports** |
+| Per-screen theme slideshow (shuffle & reorder) | no | **Yes — built-in playlist editor** |
 | Orientation / resolution filters + zoom preview | no | **Yes** |
-| UI languages | limited | **5, auto-detected from Windows** |
+| UI languages | limited | **15, auto-detected + Arabic RTL + `EN ↔ System`** |
 | Source-available | no | **Yes (Proprietary v1.0)** |
 
 *Measured on a real dual-screen setup (240×320 AIO + 360×960 vertical panel), 0 USB send errors.*
@@ -78,7 +79,11 @@
 - **Multi-GPU & lightweight FPS sensors:** NVML + LibreHardwareMonitor enumeration (`gpu2.*`, `gpu3.*`) across Telemetry, YAML themes and Studio, plus tiered FPS detection (RTSS Shared Memory v2 → elevated DXGI ETW → DWM frame delta).
 - **1-click USB diagnostic report:** read-only `pnputil` + Registry descriptor export with masked serials and no local paths from the UI (**Diagnose USB**) or CLI (`--diagnose` / `devices --report` / `--diagnose-json`).
 - **Audio, lyrics, weather & automation:** WASAPI 16-band FFT spectrum, LRCLIB synced lyrics with ms offset, manual Open-Meteo weather city search, automatic day/night brightness schedule, and local Web/REST remote control (`127.0.0.1:47821`).
-- **5 languages** auto-detected from Windows with 100 % key parity: Español, English, Français, Deutsch, Português (switchable in *System*).
+- **Per-screen automatic theme slideshow:** enable per display, pick interval presets (`30s`–`1h`), shuffle, add/remove/reorder themes, and skip with *Next Now* (automatically paused during active game/idle overrides).
+- **AI Theme Prompt Studio:** generate tailored prompts for ChatGPT, Gemini, Flux, Ideogram, Midjourney (`--ar`/`--no`), or complete `foxu-theme-v1` JSON layouts matched to your display's exact aspect ratio — with 1-click import straight into `FOXU // STUDIO`.
+- **Community Theme Sharing:** click **📤 Share Theme** from the Gallery, Store, or Studio to package your theme with a clean `preview.png` and submit it via GitHub Issues or Hugging Face.
+- **15 global languages + Arabic RTL & quick switcher:** `en`, `es`, `zh-CN`, `ja`, `ko`, `de`, `fr`, `pt`, `hi`, `ar` (RTL with `LeftToRight` numeric/preview isolation), `ru`, `it`, `id`, `tr`, `pl` — auto-detected from Windows with an always-visible **`EN ↔ System`** header toggle and 100 % key parity.
+- **Friendly UX for everyone:** clean everyday settings with jargon-free labels and recoverable error messages; power-user tools (`Web Remote`, `Home Assistant / MQTT`, `Lyrics sync offset`, cache/SOEYI actions) neatly tucked inside a collapsed *Advanced & Integrations* expander.
 - **System tray** with automatic thumbnail RAM trim on minimize, single instance, and Named Pipe IPC (`FoxuMarsDisplay_IPC_v1`).
 
 ## Supported Hardware & Resolutions
@@ -99,16 +104,16 @@
 
 ## Roadmap
 
-See **[ROADMAP.md](ROADMAP.md)** and **[CHANGELOG.md](CHANGELOG.md)** for full release history. Next up (`v2.3.0+`):
+See **[ROADMAP.md](ROADMAP.md)** and **[CHANGELOG.md](CHANGELOG.md)** for full release history. Next up (`v2.4.0+`):
 1. Additional native HID/USB drivers for newly cataloged AIO and GPU edge displays.
-2. Per-screen slideshow playlist editor and shuffle UI.
-3. One-click horizontal ↔ vertical layout adaptation presets in `FOXU // STUDIO`.
+2. One-click horizontal ↔ vertical layout adaptation presets in `FOXU // STUDIO`.
+3. Local favorites/bookmarks synced with slideshow playlists.
 
 ## Build, Test & Diagnostics from Source
 
 ```powershell
 dotnet build FoxuMarsDisplay.slnx -c Release
-dotnet test tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj -c Release   # 76/76 passing
+dotnet test tests/FoxuMarsDisplay.Core.Tests/FoxuMarsDisplay.Core.Tests.csproj -c Release   # 121/121 passing
 .\scripts\Build-Installer.ps1   # produces dist\FoxuMarsDisplay_Setup.exe
 
 # Read-only USB descriptor diagnostic report (serials masked)

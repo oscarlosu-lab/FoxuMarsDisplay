@@ -52,6 +52,9 @@ public sealed class DisplayHost : IDisposable
         public long LastSendMs;
         public long LastSlideshowSwitchMs;
         public int SlideshowIndex;
+        public bool IsDisposed;
+        public bool SlideshowLoadInFlight;
+        public long ThemeGeneration;
         public string? ActiveOverrideThemePath;
         public string? NormalThemePath;
         public bool BlackSent;
@@ -68,11 +71,28 @@ public sealed class DisplayHost : IDisposable
         {
             lock (SyncRoot)
             {
+                IsDisposed = true;
                 Renderer?.Dispose();
                 Renderer = null;
             }
         }
     }
+
+    private sealed record SlideshowLoadRequest(
+        List<(int Index, string Path)> Candidates,
+        long Generation,
+        int NativeWidth,
+        int NativeHeight,
+        int Brightness,
+        int Rotation,
+        int HardwareOffset,
+        ThemeScaleMode ScaleMode);
+
+    private sealed record SlideshowLoadedTheme(
+        int Index,
+        string Path,
+        DisplayTheme Theme,
+        SkiaThemeRenderer Renderer);
 
     private readonly IDisplayBackend _backend;
     private readonly LightweightSensorProvider _sensors;
@@ -419,7 +439,7 @@ public sealed class DisplayHost : IDisposable
                 Config.MqttPublishIntervalSec),
             () => _sensors.Current,
             () => _sessions.Values.Count(s => s.Profile.IsEnabled),
-            "2.2.0");
+            AppVersionInfo.Current);
         _mqttPublisher.Start();
     }
 
@@ -455,7 +475,7 @@ public sealed class DisplayHost : IDisposable
         _httpServer = new LocalHttpRemoteServer(
             Config.HttpRemotePort,
             Config.HttpRemoteToken,
-            "2.2.0",
+            AppVersionInfo.Current,
             GetStatuses,
             () => _sensors.Current,
             HandleRemoteCommand);
@@ -498,7 +518,7 @@ public sealed class DisplayHost : IDisposable
                 s.Device.SerialNumber,
                 s.Device.NativeWidth,
                 s.Device.NativeHeight,
-                s.Theme?.Name ?? "(Sin tema)",
+                s.Theme?.Name ?? "(No theme)",
                 s.Profile.ThemePath,
                 s.Profile.Brightness,
                 s.Renderer?.EffectiveRotation ?? s.Profile.Rotation,
@@ -525,10 +545,20 @@ public sealed class DisplayHost : IDisposable
 
         lock (session.SyncRoot)
         {
+            session.ThemeGeneration++;
             session.Renderer?.Dispose();
             session.Theme = theme;
             session.Profile.ThemePath = themePath;
             session.Profile.SchemeJsonPath = schemeJsonPath;
+            if (session.Profile.SlideshowThemes is { Count: > 0 } slideList)
+            {
+                int idx = slideList.FindIndex(p => string.Equals(p, themePath, StringComparison.OrdinalIgnoreCase));
+                if (idx >= 0)
+                {
+                    session.SlideshowIndex = idx;
+                    session.LastSlideshowSwitchMs = _clock.ElapsedMilliseconds;
+                }
+            }
             session.Renderer = new SkiaThemeRenderer(
                 theme,
                 session.Device.NativeWidth,
@@ -624,6 +654,562 @@ public sealed class DisplayHost : IDisposable
         return true;
     }
 
+    public bool ConfigureSlideshow(string serialNumber, bool enabled, int intervalSec, bool shuffle)
+    {
+        if (string.IsNullOrWhiteSpace(serialNumber)) return false;
+
+        var profile = FoxuDisplayConfigStore.GetOrCreateProfile(Config, serialNumber);
+        int clampedInterval = Math.Clamp(intervalSec, 5, 86400);
+        var session = FindSession(serialNumber);
+
+        if (session is not null)
+        {
+            lock (session.SyncRoot)
+            {
+                session.Profile.SlideshowEnabled = enabled;
+                session.Profile.SlideshowIntervalSec = clampedInterval;
+                session.Profile.SlideshowShuffle = shuffle;
+                if (enabled)
+                    session.LastSlideshowSwitchMs = _clock.ElapsedMilliseconds;
+            }
+        }
+        else
+        {
+            profile.SlideshowEnabled = enabled;
+            profile.SlideshowIntervalSec = clampedInterval;
+            profile.SlideshowShuffle = shuffle;
+        }
+
+        SaveConfig();
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    public bool AddSlideshowTheme(string serialNumber, string themePath)
+    {
+        if (string.IsNullOrWhiteSpace(serialNumber) || string.IsNullOrWhiteSpace(themePath))
+            return false;
+
+        string cleaned = themePath.Trim();
+        var profile = FoxuDisplayConfigStore.GetOrCreateProfile(Config, serialNumber);
+        var session = FindSession(serialNumber);
+
+        bool added = false;
+        if (session is not null)
+        {
+            lock (session.SyncRoot)
+            {
+                session.Profile.SlideshowThemes ??= [];
+                if (!session.Profile.SlideshowThemes.Any(p => string.Equals(p, cleaned, StringComparison.OrdinalIgnoreCase)))
+                {
+                    session.Profile.SlideshowThemes.Add(cleaned);
+                    added = true;
+                }
+            }
+        }
+        else
+        {
+            profile.SlideshowThemes ??= [];
+            if (!profile.SlideshowThemes.Any(p => string.Equals(p, cleaned, StringComparison.OrdinalIgnoreCase)))
+            {
+                profile.SlideshowThemes.Add(cleaned);
+                added = true;
+            }
+        }
+
+        if (!added) return false;
+        SaveConfig();
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    public bool RemoveSlideshowTheme(string serialNumber, int index)
+    {
+        if (string.IsNullOrWhiteSpace(serialNumber)) return false;
+
+        var profile = FoxuDisplayConfigStore.GetOrCreateProfile(Config, serialNumber);
+        var session = FindSession(serialNumber);
+
+        bool removed = false;
+        if (session is not null)
+        {
+            lock (session.SyncRoot)
+            {
+                var list = session.Profile.SlideshowThemes;
+                if (list is not null && index >= 0 && index < list.Count)
+                {
+                    list.RemoveAt(index);
+                    if (list.Count == 0)
+                        session.SlideshowIndex = 0;
+                    else if (session.SlideshowIndex >= list.Count)
+                        session.SlideshowIndex = list.Count - 1;
+                    removed = true;
+                }
+            }
+        }
+        else if (profile.SlideshowThemes is not null && index >= 0 && index < profile.SlideshowThemes.Count)
+        {
+            profile.SlideshowThemes.RemoveAt(index);
+            removed = true;
+        }
+
+        if (!removed) return false;
+        SaveConfig();
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    public bool MoveSlideshowTheme(string serialNumber, int oldIndex, int newIndex)
+    {
+        if (string.IsNullOrWhiteSpace(serialNumber) || oldIndex == newIndex) return false;
+
+        var profile = FoxuDisplayConfigStore.GetOrCreateProfile(Config, serialNumber);
+        var session = FindSession(serialNumber);
+
+        bool moved = false;
+        if (session is not null)
+        {
+            lock (session.SyncRoot)
+            {
+                var list = session.Profile.SlideshowThemes;
+                if (list is not null && oldIndex >= 0 && oldIndex < list.Count && newIndex >= 0 && newIndex < list.Count)
+                {
+                    string item = list[oldIndex];
+                    list.RemoveAt(oldIndex);
+                    list.Insert(newIndex, item);
+
+                    if (session.SlideshowIndex == oldIndex)
+                        session.SlideshowIndex = newIndex;
+                    else if (oldIndex < session.SlideshowIndex && newIndex >= session.SlideshowIndex)
+                        session.SlideshowIndex--;
+                    else if (oldIndex > session.SlideshowIndex && newIndex <= session.SlideshowIndex)
+                        session.SlideshowIndex++;
+                    moved = true;
+                }
+            }
+        }
+        else if (profile.SlideshowThemes is not null &&
+                 oldIndex >= 0 && oldIndex < profile.SlideshowThemes.Count &&
+                 newIndex >= 0 && newIndex < profile.SlideshowThemes.Count)
+        {
+            string item = profile.SlideshowThemes[oldIndex];
+            profile.SlideshowThemes.RemoveAt(oldIndex);
+            profile.SlideshowThemes.Insert(newIndex, item);
+            moved = true;
+        }
+
+        if (!moved) return false;
+        SaveConfig();
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    public bool AdvanceSlideshowNow(string serialNumber)
+    {
+        if (string.IsNullOrWhiteSpace(serialNumber)) return false;
+
+        var session = FindSession(serialNumber);
+        bool advanced = false;
+        if (session is not null)
+        {
+            SlideshowLoadRequest? req;
+            bool hasOverride;
+            lock (session.SyncRoot)
+            {
+                if (session.IsDisposed || session.Profile.SlideshowThemes is not { Count: > 1 })
+                    return false;
+
+                hasOverride = session.ActiveOverrideThemePath is not null;
+                req = BuildSlideshowLoadRequestLocked(session);
+            }
+
+            if (req is null || req.Candidates.Count == 0)
+                return false;
+
+            if (hasOverride)
+            {
+                (int Index, string Path)? chosen = PickFirstValidSlideshowCandidate(req.Candidates);
+                if (chosen is null)
+                {
+                    lock (session.SyncRoot)
+                    {
+                        if (!session.IsDisposed)
+                            session.LastSlideshowSwitchMs = _clock.ElapsedMilliseconds;
+                    }
+                    return false;
+                }
+
+                bool needNormalLoad = false;
+                lock (session.SyncRoot)
+                {
+                    if (session.IsDisposed)
+                        return false;
+
+                    if (session.ActiveOverrideThemePath is not null)
+                    {
+                        UpdateSlideshowSelectionMetadataLocked(session, chosen.Value.Index, chosen.Value.Path, _clock.ElapsedMilliseconds);
+                        session.NormalThemePath = chosen.Value.Path;
+                        advanced = true;
+                    }
+                    else
+                    {
+                        needNormalLoad = true;
+                    }
+                }
+
+                if (needNormalLoad)
+                {
+                    var loaded = LoadFirstValidSlideshowTheme(req);
+                    if (loaded is not null)
+                    {
+                        lock (session.SyncRoot)
+                        {
+                            if (!session.IsDisposed && session.ActiveOverrideThemePath is not null)
+                            {
+                                loaded.Renderer.Dispose();
+                                UpdateSlideshowSelectionMetadataLocked(session, loaded.Index, loaded.Path, _clock.ElapsedMilliseconds);
+                                session.NormalThemePath = loaded.Path;
+                                advanced = true;
+                            }
+                            else
+                            {
+                                advanced = TryCommitSlideshowRendererLocked(session, loaded, req.Generation, _clock.ElapsedMilliseconds);
+                            }
+                        }
+                    }
+                }
+            }
+            else
+            {
+                var loaded = LoadFirstValidSlideshowTheme(req);
+                if (loaded is null)
+                {
+                    lock (session.SyncRoot)
+                    {
+                        if (!session.IsDisposed)
+                            session.LastSlideshowSwitchMs = _clock.ElapsedMilliseconds;
+                    }
+                    return false;
+                }
+
+                lock (session.SyncRoot)
+                {
+                    if (!session.IsDisposed && session.ActiveOverrideThemePath is not null)
+                    {
+                        loaded.Renderer.Dispose();
+                        UpdateSlideshowSelectionMetadataLocked(session, loaded.Index, loaded.Path, _clock.ElapsedMilliseconds);
+                        session.NormalThemePath = loaded.Path;
+                        advanced = true;
+                    }
+                    else
+                    {
+                        advanced = TryCommitSlideshowRendererLocked(session, loaded, req.Generation, _clock.ElapsedMilliseconds);
+                    }
+                }
+            }
+        }
+        else
+        {
+            var profile = FoxuDisplayConfigStore.FindProfile(Config, serialNumber);
+            if (profile?.SlideshowThemes is not { Count: > 1 } list)
+                return false;
+
+            int curIdx = list.FindIndex(p => string.Equals(p, profile.ThemePath, StringComparison.OrdinalIgnoreCase));
+            int nextIdx = profile.SlideshowShuffle
+                ? PickNextShuffleIndex(list.Count, curIdx < 0 ? 0 : curIdx)
+                : (curIdx + 1) % list.Count;
+            profile.ThemePath = list[nextIdx];
+            advanced = true;
+        }
+
+        if (!advanced) return false;
+        SaveConfig();
+        StateChanged?.Invoke();
+        return true;
+    }
+
+    private static int PickNextShuffleIndex(int count, int currentIndex)
+    {
+        if (count <= 1) return 0;
+        int offset = Random.Shared.Next(1, count);
+        return (Math.Max(0, currentIndex) + offset) % count;
+    }
+
+    private SlideshowLoadRequest? BuildSlideshowLoadRequestLocked(ScreenSession session)
+    {
+        var list = session.Profile.SlideshowThemes;
+        if (list is null || list.Count <= 1)
+            return null;
+
+        int count = list.Count;
+        int startIndex = Math.Clamp(session.SlideshowIndex, 0, count - 1);
+        int candidateStart = session.Profile.SlideshowShuffle
+            ? PickNextShuffleIndex(count, startIndex)
+            : (startIndex + 1) % count;
+
+        var candidates = new List<(int Index, string Path)>(count);
+        for (int attempt = 0; attempt < count; attempt++)
+        {
+            int idx = (candidateStart + attempt) % count;
+            if (idx == startIndex && count > 1 && attempt < count - 1)
+                continue;
+
+            string nextPath = list[idx];
+            if (string.IsNullOrWhiteSpace(nextPath))
+                continue;
+
+            candidates.Add((idx, nextPath));
+        }
+
+        if (candidates.Count == 0)
+            return null;
+
+        int effectiveBrightness = session.LastAppliedBrightness >= 0
+            ? session.LastAppliedBrightness
+            : session.Profile.Brightness;
+
+        return new SlideshowLoadRequest(
+            candidates,
+            session.ThemeGeneration,
+            session.Device.NativeWidth,
+            session.Device.NativeHeight,
+            effectiveBrightness,
+            session.Profile.Rotation,
+            ResolveHardwareOffset(session.Device, session.Profile),
+            session.Profile.ScaleMode);
+    }
+
+    private static (int Index, string Path)? PickFirstValidSlideshowCandidate(IReadOnlyList<(int Index, string Path)> candidates)
+    {
+        foreach (var (idx, path) in candidates)
+        {
+            try
+            {
+                if (UnifiedThemeLoader.Load(path) is not null)
+                    return (idx, path);
+            }
+            catch
+            {
+            }
+        }
+        return null;
+    }
+
+    private SlideshowLoadedTheme? LoadFirstValidSlideshowTheme(SlideshowLoadRequest req)
+    {
+        foreach (var (idx, path) in req.Candidates)
+        {
+            DisplayTheme? nextTheme;
+            try
+            {
+                nextTheme = UnifiedThemeLoader.Load(path);
+            }
+            catch
+            {
+                nextTheme = null;
+            }
+
+            if (nextTheme is null)
+                continue;
+
+            var renderer = new SkiaThemeRenderer(
+                nextTheme,
+                req.NativeWidth,
+                req.NativeHeight,
+                _targetFps,
+                req.Brightness,
+                req.Rotation,
+                _customCacheDir,
+                req.HardwareOffset,
+                req.ScaleMode);
+            return new SlideshowLoadedTheme(idx, path, nextTheme, renderer);
+        }
+
+        return null;
+    }
+
+    private static void UpdateSlideshowSelectionMetadataLocked(ScreenSession session, int fallbackIndex, string path, long nowMs)
+    {
+        var list = session.Profile.SlideshowThemes;
+        int actualIdx = list is { Count: > 0 }
+            ? list.FindIndex(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase))
+            : -1;
+        session.SlideshowIndex = actualIdx >= 0
+            ? actualIdx
+            : (list is { Count: > 0 } ? Math.Clamp(fallbackIndex, 0, list.Count - 1) : 0);
+        session.LastSlideshowSwitchMs = nowMs;
+        session.Profile.ThemePath = path;
+    }
+
+    private bool TryCommitSlideshowRendererLocked(
+        ScreenSession session,
+        SlideshowLoadedTheme loaded,
+        long expectedGeneration,
+        long nowMs)
+    {
+        if (session.IsDisposed || session.ThemeGeneration != expectedGeneration || session.ActiveOverrideThemePath is not null)
+        {
+            loaded.Renderer.Dispose();
+            return false;
+        }
+
+        int currentHwOffset = ResolveHardwareOffset(session.Device, session.Profile);
+        int currentBrightness = session.LastAppliedBrightness >= 0
+            ? session.LastAppliedBrightness
+            : session.Profile.Brightness;
+
+        SkiaThemeRenderer targetRenderer = loaded.Renderer;
+        if (targetRenderer.HardwareRotationOffset != currentHwOffset ||
+            session.Profile.ScaleMode != targetRenderer.ScaleMode ||
+            (session.Profile.Rotation >= 0 && (session.Profile.Rotation & 3) != targetRenderer.EffectiveRotation))
+        {
+            targetRenderer = new SkiaThemeRenderer(
+                loaded.Theme,
+                session.Device.NativeWidth,
+                session.Device.NativeHeight,
+                _targetFps,
+                currentBrightness,
+                session.Profile.Rotation,
+                _customCacheDir,
+                currentHwOffset,
+                session.Profile.ScaleMode);
+            loaded.Renderer.Dispose();
+        }
+        else if (targetRenderer.Brightness != currentBrightness)
+        {
+            targetRenderer.Brightness = currentBrightness;
+        }
+
+        UpdateSlideshowSelectionMetadataLocked(session, loaded.Index, loaded.Path, nowMs);
+        session.Renderer?.Dispose();
+        session.Theme = loaded.Theme;
+        session.Renderer = targetRenderer;
+        session.BlackSent = false;
+        session.LastSendMs = 0;
+        return true;
+    }
+
+    private void RunAsyncSlideshowSwitch(ScreenSession session, SlideshowLoadRequest req, CancellationToken ct)
+    {
+        bool committed = false;
+        SlideshowLoadedTheme? loaded = null;
+        try
+        {
+            if (!ct.IsCancellationRequested)
+                loaded = LoadFirstValidSlideshowTheme(req);
+
+            lock (session.SyncRoot)
+            {
+                if (!ct.IsCancellationRequested && loaded is not null)
+                {
+                    committed = TryCommitSlideshowRendererLocked(session, loaded, req.Generation, _clock.ElapsedMilliseconds);
+                    loaded = null;
+                }
+                else if (!session.IsDisposed)
+                {
+                    session.LastSlideshowSwitchMs = _clock.ElapsedMilliseconds;
+                }
+            }
+        }
+        finally
+        {
+            loaded?.Renderer.Dispose();
+            lock (session.SyncRoot)
+            {
+                session.SlideshowLoadInFlight = false;
+            }
+        }
+
+        if (committed)
+        {
+            try { SaveConfig(); } catch { }
+            StateChanged?.Invoke();
+        }
+    }
+
+    internal int GetSlideshowIndexForTesting(string serialNumber)
+    {
+        var session = FindSession(serialNumber) ?? throw new InvalidOperationException($"Session not found: {serialNumber}");
+        lock (session.SyncRoot) return session.SlideshowIndex;
+    }
+
+    internal string? GetNormalThemePathForTesting(string serialNumber)
+    {
+        var session = FindSession(serialNumber) ?? throw new InvalidOperationException($"Session not found: {serialNumber}");
+        lock (session.SyncRoot) return session.NormalThemePath;
+    }
+
+    internal void SetActiveOverrideForTesting(string serialNumber, string overrideThemePath)
+    {
+        var session = FindSession(serialNumber) ?? throw new InvalidOperationException($"Session not found: {serialNumber}");
+        var ovTheme = UnifiedThemeLoader.Load(overrideThemePath) ?? throw new InvalidOperationException($"Override theme failed to load: {overrideThemePath}");
+        lock (session.SyncRoot)
+        {
+            session.NormalThemePath ??= session.Profile.ThemePath;
+            session.Renderer?.Dispose();
+            session.Theme = ovTheme;
+            session.Renderer = new SkiaThemeRenderer(
+                ovTheme,
+                session.Device.NativeWidth,
+                session.Device.NativeHeight,
+                _targetFps,
+                session.Profile.Brightness,
+                session.Profile.Rotation,
+                _customCacheDir,
+                ResolveHardwareOffset(session.Device, session.Profile),
+                session.Profile.ScaleMode);
+            session.ActiveOverrideThemePath = overrideThemePath;
+            session.LastSendMs = 0;
+        }
+    }
+
+    internal void ClearActiveOverrideForTesting(string serialNumber)
+    {
+        var session = FindSession(serialNumber) ?? throw new InvalidOperationException($"Session not found: {serialNumber}");
+        string restorePath;
+        string? schemeJsonPath;
+        int w, h;
+        lock (session.SyncRoot)
+        {
+            restorePath = session.NormalThemePath ?? session.Profile.ThemePath;
+            schemeJsonPath = session.Profile.SchemeJsonPath;
+            w = session.Device.NativeWidth;
+            h = session.Device.NativeHeight;
+        }
+
+        var normTheme = !string.IsNullOrWhiteSpace(restorePath) && File.Exists(restorePath)
+            ? UnifiedThemeLoader.Load(restorePath, schemeJsonPath)
+            : UnifiedThemeLoader.CreateBuiltInDefaultTheme(w, h);
+
+        lock (session.SyncRoot)
+        {
+            session.Renderer?.Dispose();
+            session.Theme = normTheme;
+            session.Renderer = new SkiaThemeRenderer(
+                normTheme,
+                session.Device.NativeWidth,
+                session.Device.NativeHeight,
+                _targetFps,
+                session.Profile.Brightness,
+                session.Profile.Rotation,
+                _customCacheDir,
+                ResolveHardwareOffset(session.Device, session.Profile),
+                session.Profile.ScaleMode);
+            session.ActiveOverrideThemePath = null;
+            session.NormalThemePath = null;
+            session.LastSendMs = 0;
+        }
+    }
+
+    internal void ForceSlideshowDueForTesting(string serialNumber)
+    {
+        var session = FindSession(serialNumber) ?? throw new InvalidOperationException($"Session not found: {serialNumber}");
+        lock (session.SyncRoot)
+        {
+            session.LastSlideshowSwitchMs = _clock.ElapsedMilliseconds - 600_000;
+        }
+    }
+
     public byte[]? CapturePreviewPng(string serialNumber, int maxHeight = 240)
     {
         var session = FindSession(serialNumber);
@@ -678,6 +1264,13 @@ public sealed class DisplayHost : IDisposable
         }
 
         var session = new ScreenSession(device, profile);
+        session.LastSlideshowSwitchMs = _clock.ElapsedMilliseconds;
+        if (profile.SlideshowThemes is { Count: > 0 } slideThemes && !string.IsNullOrWhiteSpace(profile.ThemePath))
+        {
+            int foundIdx = slideThemes.FindIndex(p => string.Equals(p, profile.ThemePath, StringComparison.OrdinalIgnoreCase));
+            if (foundIdx >= 0)
+                session.SlideshowIndex = foundIdx;
+        }
 
         DisplayTheme? theme = null;
         if (!string.IsNullOrWhiteSpace(profile.ThemePath))
@@ -775,10 +1368,11 @@ public sealed class DisplayHost : IDisposable
         UsbRecoveryHelper.EnumerateDisplayDevices();
 
     public UsbDiagnosticReport CollectUsbDiagnosticReport() =>
-        UsbDiagnosticReporter.Collect(GetStatuses(), "2.2.0");
+        UsbDiagnosticReporter.Collect(GetStatuses(), AppVersionInfo.Current);
 
     private void ProcessScreenTick(ScreenSession session, SensorSnapshot snapshot, long nowMs)
     {
+        SlideshowLoadRequest? pendingSlideshowReq = null;
         lock (session.SyncRoot)
         {
             var renderer = session.Renderer;
@@ -866,31 +1460,18 @@ public sealed class DisplayHost : IDisposable
                 return;
             }
 
-            // Handle slideshow if enabled
-            if (session.Profile.SlideshowEnabled &&
-                session.Profile.SlideshowThemes.Count > 1 &&
-                nowMs - session.LastSlideshowSwitchMs >= Math.Max(5, session.Profile.SlideshowIntervalSec) * 1000L)
+            // Schedule slideshow load outside SyncRoot so slow theme I/O never blocks keep-alives or UI
+            if (!session.SlideshowLoadInFlight &&
+                session.Profile.SlideshowEnabled &&
+                session.ActiveOverrideThemePath is null &&
+                session.Profile.SlideshowThemes is { Count: > 1 })
             {
-                session.LastSlideshowSwitchMs = nowMs;
-                session.SlideshowIndex = (session.SlideshowIndex + 1) % session.Profile.SlideshowThemes.Count;
-                string nextPath = session.Profile.SlideshowThemes[session.SlideshowIndex];
-                var nextTheme = UnifiedThemeLoader.Load(nextPath);
-                if (nextTheme is not null)
+                long intervalMs = Math.Max(5, session.Profile.SlideshowIntervalSec) * 1000L;
+                if (nowMs - session.LastSlideshowSwitchMs >= intervalMs)
                 {
-                    renderer.Dispose();
-                    session.Theme = nextTheme;
-                    session.Profile.ThemePath = nextPath;
-                    renderer = new SkiaThemeRenderer(
-                        nextTheme,
-                        session.Device.NativeWidth,
-                        session.Device.NativeHeight,
-                        _targetFps,
-                        session.Profile.Brightness,
-                        session.Profile.Rotation,
-                        _customCacheDir,
-                        ResolveHardwareOffset(session.Device, session.Profile));
-                    session.Renderer = renderer;
-                    session.LastSendMs = 0;
+                    pendingSlideshowReq = BuildSlideshowLoadRequestLocked(session);
+                    if (pendingSlideshowReq is not null)
+                        session.SlideshowLoadInFlight = true;
                 }
             }
 
@@ -910,6 +1491,12 @@ public sealed class DisplayHost : IDisposable
             {
                 Interlocked.Increment(ref session.FramesSkipped);
             }
+        }
+
+        if (pendingSlideshowReq is not null)
+        {
+            var token = _cts?.Token ?? CancellationToken.None;
+            _ = Task.Run(() => RunAsyncSlideshowSwitch(session, pendingSlideshowReq, token));
         }
     }
 

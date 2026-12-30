@@ -63,6 +63,7 @@ public sealed class ScreenProfile
     public bool IsEnabled { get; set; } = true;
     public bool SlideshowEnabled { get; set; } = false;
     public int SlideshowIntervalSec { get; set; } = 300;
+    public bool SlideshowShuffle { get; set; } = false;
     public List<string> SlideshowThemes { get; set; } = [];
     public bool AutoSwitchOnGame { get; set; } = false;
     public string? GameModeThemePath { get; set; }
@@ -132,15 +133,28 @@ public sealed class FoxuDisplayConfigStore
         return imported;
     }
 
+    private readonly object _saveLock = new();
+
     public void Save(FoxuDisplayConfig config)
     {
-        var dir = Path.GetDirectoryName(ConfigPath);
-        if (!string.IsNullOrEmpty(dir))
-            Directory.CreateDirectory(dir);
+        lock (_saveLock)
+        {
+            var dir = Path.GetDirectoryName(ConfigPath);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
 
-        var tmp = ConfigPath + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(config, JsonOpts));
-        File.Move(tmp, ConfigPath, overwrite: true);
+            var tmp = $"{ConfigPath}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                File.WriteAllText(tmp, JsonSerializer.Serialize(config, JsonOpts));
+                File.Move(tmp, ConfigPath, overwrite: true);
+            }
+            catch
+            {
+                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+                throw;
+            }
+        }
     }
 
     public static ScreenProfile? FindProfile(FoxuDisplayConfig config, string serialNumber)

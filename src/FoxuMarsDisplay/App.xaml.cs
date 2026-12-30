@@ -19,6 +19,10 @@ public partial class App : System.Windows.Application
 
     private Mutex? _singleInstanceMutex;
     private WinForms.NotifyIcon? _trayIcon;
+    private WinForms.ContextMenuStrip? _trayMenu;
+    private WinForms.ToolStripItem? _trayOpenItem;
+    private WinForms.ToolStripItem? _trayCacheItem;
+    private WinForms.ToolStripItem? _trayExitItem;
     private Icon? _trayCustomIcon;
     private DisplayHost? _host;
     private MainWindow? _mainWindow;
@@ -139,14 +143,18 @@ public partial class App : System.Windows.Application
     private void InitTrayIcon()
     {
         var menu = new WinForms.ContextMenuStrip();
-        menu.Items.Add(LocalizationService.T("Str_TrayOpen"), null, (_, _) => Dispatcher.Invoke(ShowMainWindow));
-        menu.Items.Add(LocalizationService.T("Str_TrayClearCache"), null, (_, _) =>
+        menu.RightToLeft = LocalizationService.IsRightToLeft ? WinForms.RightToLeft.Yes : WinForms.RightToLeft.No;
+        _trayMenu = menu;
+        _trayOpenItem = menu.Items.Add(LocalizationService.T("Str_TrayOpen"), null, (_, _) => Dispatcher.Invoke(ShowMainWindow));
+        _trayCacheItem = menu.Items.Add(LocalizationService.T("Str_TrayClearCache"), null, (_, _) =>
         {
             int count = DisplayHost.ClearAnimCache();
             _trayIcon?.ShowBalloonTip(2000, "FoxuMarsDisplay", $"{LocalizationService.T("Str_TrayClearCache")}: {count}", WinForms.ToolTipIcon.Info);
         });
         menu.Items.Add(new WinForms.ToolStripSeparator());
-        menu.Items.Add(LocalizationService.T("Str_TrayExit"), null, (_, _) => Dispatcher.Invoke(ExitApplication));
+        _trayExitItem = menu.Items.Add(LocalizationService.T("Str_TrayExit"), null, (_, _) => Dispatcher.Invoke(ExitApplication));
+
+        LocalizationService.LanguageChanged += _ => Dispatcher.BeginInvoke(RefreshTrayMenuLanguage);
 
         _trayCustomIcon = LoadAppIcon();
         _trayIcon = new WinForms.NotifyIcon
@@ -157,6 +165,15 @@ public partial class App : System.Windows.Application
             Visible = true
         };
         _trayIcon.DoubleClick += (_, _) => Dispatcher.Invoke(ShowMainWindow);
+    }
+
+    private void RefreshTrayMenuLanguage()
+    {
+        if (_trayMenu is not null)
+            _trayMenu.RightToLeft = LocalizationService.IsRightToLeft ? WinForms.RightToLeft.Yes : WinForms.RightToLeft.No;
+        if (_trayOpenItem is not null) _trayOpenItem.Text = LocalizationService.T("Str_TrayOpen");
+        if (_trayCacheItem is not null) _trayCacheItem.Text = LocalizationService.T("Str_TrayClearCache");
+        if (_trayExitItem is not null) _trayExitItem.Text = LocalizationService.T("Str_TrayExit");
     }
 
     private static Icon? LoadAppIcon()
