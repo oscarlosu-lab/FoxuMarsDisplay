@@ -330,5 +330,10 @@
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ اختر ملف سمة أولاً.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ تم نسخ التفاصيل!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ جاهز! تم فتح المجلد ونسخ التفاصيل — اسحب الملفين إلى الصفحة.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">يتوفر الإصدار الجديد {0}</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">التحديث الآن</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">لاحقًا (24س)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">تخطي</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">التحقق من التحديثات تلقائيًا</sys:String>
 </ResourceDictionary>
 

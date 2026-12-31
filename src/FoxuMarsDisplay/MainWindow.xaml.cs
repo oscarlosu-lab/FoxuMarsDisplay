@@ -302,6 +302,8 @@ public partial class MainWindow : Window
     private bool _isInitializing = true;
     private bool _isRefreshingUi;
     private bool _thumbnailsPurged;
+    private UpdateCheckResult? _pendingUpdate;
+    private DispatcherTimer? _updateCheckTimer;
 
     public MainWindow(DisplayHost host)
     {
@@ -325,6 +327,7 @@ public partial class MainWindow : Window
                 RefreshUi();
         };
         _uiTimer.Start();
+        StartAutoUpdateMonitor();
 
         _isInitializing = false;
     }
@@ -421,6 +424,7 @@ public partial class MainWindow : Window
         TxtFpsLabel.Text = LocalizationService.Format("Str_FpsLabelFmt", _host.Config.TargetFps);
         ChkPauseFullscreen.IsChecked = _host.Config.PauseOnFullscreen;
         ChkMinimizeToTray.IsChecked = _host.Config.MinimizeToTray;
+        if (ChkAutoCheckUpdates != null) ChkAutoCheckUpdates.IsChecked = _host.Config.AutoCheckUpdates;
         ChkAutoStart.IsChecked = AutoStartHelper.IsEnabled();
 
         for (int h = 0; h < 24; h++)
@@ -1234,6 +1238,7 @@ public partial class MainWindow : Window
         _host.SaveConfig();
         LocalizationService.ApplyLanguage(code);
         LocalizationService.ApplyWindowDirection(this);
+        RefreshUpdateBannerTexts();
 
         PopulateLanguageControls();
         UpdateQuickLangButton();
@@ -1257,6 +1262,7 @@ public partial class MainWindow : Window
         if (_isInitializing) return;
         _host.Config.PauseOnFullscreen = ChkPauseFullscreen.IsChecked == true;
         _host.Config.MinimizeToTray = ChkMinimizeToTray.IsChecked == true;
+        if (ChkAutoCheckUpdates != null) _host.Config.AutoCheckUpdates = ChkAutoCheckUpdates.IsChecked == true;
         _host.SaveConfig();
     }
 
@@ -1924,6 +1930,205 @@ public partial class MainWindow : Window
         return v is null ? "1.1.0" : $"{v.Major}.{v.Minor}.{Math.Max(0, v.Build)}";
     }
 
+    private void StartAutoUpdateMonitor()
+    {
+        if (_updateCheckTimer != null) return;
+        _updateCheckTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(1) };
+        _updateCheckTimer.Tick += (_, _) => _ = CheckUpdatesAutomaticallyAsync();
+        _updateCheckTimer.Start();
+
+        _ = StartDelayedAutoUpdateCheckAsync();
+    }
+
+    private async Task StartDelayedAutoUpdateCheckAsync()
+    {
+        await Task.Delay(2500);
+        await CheckUpdatesAutomaticallyAsync();
+    }
+
+    private async Task CheckUpdatesAutomaticallyAsync()
+    {
+        try
+        {
+            var now = DateTime.UtcNow;
+            if (!UpdateChecker.ShouldRunAutomaticCheck(_host.Config.AutoCheckUpdates, _host.Config.LastUpdateCheckUtc, now))
+                return;
+
+            string currentVer = GetCurrentAppVersion();
+            var result = await UpdateChecker.CheckLatestAsync(currentVer);
+            if (result is null) return;
+
+            _host.Config.LastUpdateCheckUtc = now;
+            _host.SaveConfig();
+
+            if (!UpdateChecker.ShouldPromptForUpdate(
+                    currentVer,
+                    result.LatestTag,
+                    _host.Config.AutoCheckUpdates,
+                    _host.Config.SkippedUpdateVersion,
+                    _host.Config.UpdateSnoozeUntilUtc,
+                    now,
+                    isManualCheck: false))
+                return;
+
+            ShowUpdateBanner(result);
+        }
+        catch
+        {
+            // Silent background check never interrupts the user
+        }
+    }
+
+    private void RefreshUpdateBannerTexts()
+    {
+        if (_pendingUpdate is null || TxtUpdateBanner is null) return;
+        TxtUpdateBanner.Text = LocalizationService.Format("Str_UpdateBannerTitleFmt", _pendingUpdate.LatestTag);
+        BtnUpdateNow.Content = LocalizationService.T("Str_UpdateBtnNow");
+        BtnUpdatePostpone.Content = LocalizationService.T("Str_UpdateBtnPostpone");
+        BtnUpdateSkip.Content = LocalizationService.T("Str_UpdateBtnSkip");
+    }
+
+    private void ShowUpdateBanner(UpdateCheckResult result)
+    {
+        _pendingUpdate = result;
+        RefreshUpdateBannerTexts();
+        if (UpdateBanner != null) UpdateBanner.Visibility = Visibility.Visible;
+        TxtUpdateStatus.Foreground = BrushHorizontal;
+        TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateAvailableFmt", result.LatestTag, GetCurrentAppVersion());
+    }
+
+    private void HideUpdateBanner()
+    {
+        _pendingUpdate = null;
+        if (UpdateBanner != null) UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
+    private async void OnUpdateNowClick(object sender, RoutedEventArgs e)
+    {
+        var result = _pendingUpdate;
+        if (result is null) return;
+        _host.Config.UpdateSnoozeUntilUtc = null;
+        _host.Config.SkippedUpdateVersion = string.Empty;
+        _host.SaveConfig();
+        BtnUpdateNow.IsEnabled = false;
+        try
+        {
+            await DownloadAndInstallUpdateAsync(result);
+        }
+        catch (Exception ex)
+        {
+            TxtUpdateStatus.Foreground = BrushIncompat;
+            TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateErrorFmt", ex.Message);
+        }
+        finally
+        {
+            BtnUpdateNow.IsEnabled = true;
+        }
+    }
+
+    private void OnUpdatePostponeClick(object sender, RoutedEventArgs e)
+    {
+        _host.Config.UpdateSnoozeUntilUtc = DateTime.UtcNow + UpdateChecker.DefaultPostponeDuration;
+        _host.SaveConfig();
+        HideUpdateBanner();
+    }
+
+    private void OnUpdateSkipClick(object sender, RoutedEventArgs e)
+    {
+        if (_pendingUpdate is not null)
+        {
+            _host.Config.SkippedUpdateVersion = UpdateChecker.NormalizeVersion(_pendingUpdate.LatestTag);
+            _host.Config.UpdateSnoozeUntilUtc = null;
+            _host.SaveConfig();
+        }
+        HideUpdateBanner();
+    }
+
+    private async Task DownloadAndInstallUpdateAsync(UpdateCheckResult result)
+    {
+        const long maxBytes = 256L * 1024 * 1024;
+        if (!string.IsNullOrWhiteSpace(result.InstallerDownloadUrl))
+        {
+            if (!UpdateChecker.IsTrustedReleaseUrl(result.InstallerDownloadUrl) ||
+                !UpdateChecker.IsTrustedReleaseUrl(result.Sha256SumsUrl) ||
+                string.IsNullOrWhiteSpace(result.InstallerAssetName))
+            {
+                TxtUpdateStatus.Foreground = BrushIncompat;
+                TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
+                return;
+            }
+
+            TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateDownloadingFmt", result.LatestTag);
+            string safeTag = string.Concat(result.LatestTag.Where(c => char.IsLetterOrDigit(c) || c == '.' || c == '-' || c == '_'));
+            string tempDir = Directory.CreateTempSubdirectory("foxumars-upd-").FullName;
+            string dlPath = Path.Combine(tempDir, $"FoxuMarsDisplay_Setup_{safeTag}.exe");
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(3) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("FoxuMarsDisplay-Updater/1.0");
+
+            string sumsText = await http.GetStringAsync(result.Sha256SumsUrl);
+            string? expectedSha = UpdateChecker.ParseExpectedSha256(sumsText, result.InstallerAssetName);
+            if (string.IsNullOrWhiteSpace(expectedSha))
+            {
+                try { Directory.Delete(tempDir, recursive: true); } catch { }
+                TxtUpdateStatus.Foreground = BrushIncompat;
+                TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
+                return;
+            }
+
+            using var resp = await http.GetAsync(result.InstallerDownloadUrl, System.Net.Http.HttpCompletionOption.ResponseHeadersRead);
+            resp.EnsureSuccessStatusCode();
+            if (resp.Content.Headers.ContentLength is long cl && cl > maxBytes)
+            {
+                try { Directory.Delete(tempDir, recursive: true); } catch { }
+                TxtUpdateStatus.Foreground = BrushIncompat;
+                TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
+                return;
+            }
+
+            await using (var src = await resp.Content.ReadAsStreamAsync())
+            await using (var dst = new FileStream(dlPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                byte[] buffer = new byte[81920];
+                long total = 0;
+                int read;
+                while ((read = await src.ReadAsync(buffer)) > 0)
+                {
+                    total += read;
+                    if (total > maxBytes)
+                    {
+                        dst.Close();
+                        try { Directory.Delete(tempDir, recursive: true); } catch { }
+                        TxtUpdateStatus.Foreground = BrushIncompat;
+                        TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
+                        return;
+                    }
+                    await dst.WriteAsync(buffer.AsMemory(0, read));
+                }
+            }
+
+            if (!UpdateChecker.VerifyFileSha256(dlPath, expectedSha))
+            {
+                try { Directory.Delete(tempDir, recursive: true); } catch { }
+                TxtUpdateStatus.Foreground = BrushIncompat;
+                TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
+                return;
+            }
+
+            HideUpdateBanner();
+            Process.Start(new ProcessStartInfo(dlPath) { UseShellExecute = true });
+        }
+        else if (UpdateChecker.IsTrustedReleaseUrl(result.ReleaseUrl))
+        {
+            HideUpdateBanner();
+            Process.Start(new ProcessStartInfo(result.ReleaseUrl) { UseShellExecute = true });
+        }
+        else
+        {
+            TxtUpdateStatus.Foreground = BrushIncompat;
+            TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
+        }
+    }
+
     private async void OnCheckUpdatesClick(object sender, RoutedEventArgs e)
     {
         string currentVer = GetCurrentAppVersion();
@@ -1948,43 +2153,7 @@ public partial class MainWindow : Window
                 return;
             }
 
-            TxtUpdateStatus.Foreground = BrushHorizontal;
-            TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateAvailableFmt", result.LatestTag, currentVer);
-
-            var answer = LocalizationService.ShowMessageBox(
-                LocalizationService.Format("Str_UpdatePromptBodyFmt", result.LatestTag, currentVer),
-                LocalizationService.T("Str_UpdatePromptTitle"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Information);
-
-            if (answer != MessageBoxResult.Yes)
-                return;
-
-            if (!string.IsNullOrWhiteSpace(result.InstallerDownloadUrl))
-            {
-                TxtUpdateStatus.Text = LocalizationService.Format("Str_UpdateDownloadingFmt", result.LatestTag);
-                string safeTag = string.Concat(result.LatestTag.Where(c => char.IsLetterOrDigit(c) || c == '.' || c == '-' || c == '_'));
-                string dlPath = Path.Combine(Path.GetTempPath(), $"FoxuMarsDisplay_Setup_{safeTag}.exe");
-                using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-                http.DefaultRequestHeaders.UserAgent.ParseAdd("FoxuMarsDisplay-Updater/1.0");
-                byte[] bytes = await http.GetByteArrayAsync(result.InstallerDownloadUrl);
-                await File.WriteAllBytesAsync(dlPath, bytes);
-
-                if (!string.IsNullOrWhiteSpace(result.ExpectedSha256) &&
-                    !UpdateChecker.VerifyFileSha256(dlPath, result.ExpectedSha256))
-                {
-                    try { File.Delete(dlPath); } catch { }
-                    TxtUpdateStatus.Foreground = BrushIncompat;
-                    TxtUpdateStatus.Text = LocalizationService.T("Str_UpdateSha256Failed");
-                    return;
-                }
-
-                Process.Start(new ProcessStartInfo(dlPath) { UseShellExecute = true });
-            }
-            else if (!string.IsNullOrWhiteSpace(result.ReleaseUrl))
-            {
-                Process.Start(new ProcessStartInfo(result.ReleaseUrl) { UseShellExecute = true });
-            }
+            ShowUpdateBanner(result);
         }
         catch (Exception ex)
         {

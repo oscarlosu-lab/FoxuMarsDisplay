@@ -9,6 +9,10 @@ public sealed class FoxuDisplayConfig
     public bool PauseOnFullscreen { get; set; } = true;
     public bool MinimizeToTray { get; set; } = true;
     public bool AutoStartWithWindows { get; set; } = false;
+    public bool AutoCheckUpdates { get; set; } = true;
+    public string SkippedUpdateVersion { get; set; } = string.Empty;
+    public DateTime? UpdateSnoozeUntilUtc { get; set; }
+    public DateTime? LastUpdateCheckUtc { get; set; }
     public int NativeLogLevel { get; set; } = 0;
     public string Language { get; set; } = "auto";
     public int LyricsOffsetMs { get; set; } = 0;

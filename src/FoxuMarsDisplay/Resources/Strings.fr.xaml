@@ -330,5 +330,10 @@ Ouvrir une issue GitHub pré-remplie ?</sys:String>
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Choisissez d’abord un fichier de thème.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Détails copiés !</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Prêt ! Dossier ouvert et détails copiés — glissez les fichiers sur la page.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Nouvelle version {0} disponible</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Mettre à jour</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Plus tard (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Ignorer</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Rechercher les mises à jour automatiquement</sys:String>
 </ResourceDictionary>
 

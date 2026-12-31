@@ -330,5 +330,10 @@ Aprire una issue precompilata su GitHub?</sys:String>
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Scegli prima un file tema.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Dettagli copiati!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Pronto! Cartella aperta e dettagli copiati — trascina i file nella pagina.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Nuova versione {0} disponibile</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Aggiorna ora</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Più tardi (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Salta</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Controlla automaticamente gli aggiornamenti</sys:String>
 </ResourceDictionary>
 

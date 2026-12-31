@@ -330,5 +330,10 @@ Otworzyć wstępnie wypełnione zgłoszenie na GitHub?</sys:String>
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Najpierw wybierz plik motywu.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Szczegóły skopiowane!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Gotowe! Folder otwarty i szczegóły skopiowane — przeciągnij pliki na stronę.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Dostępna nowa wersja {0}</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Aktualizuj teraz</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Później (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Pomiń</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Automatycznie sprawdzaj aktualizacje</sys:String>
 </ResourceDictionary>
 

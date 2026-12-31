@@ -330,5 +330,10 @@ Open a prefilled GitHub issue now?</sys:String>
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Please choose a theme file first.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Submission details copied to clipboard!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Ready! Folder opened &amp; details copied — drag the theme and preview.png onto the page.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">New version {0} available</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Update now</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Later (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Skip version</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Check for updates automatically</sys:String>
 </ResourceDictionary>
 

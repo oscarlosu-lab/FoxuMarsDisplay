@@ -330,5 +330,10 @@ FoxuMarsDisplay автоматически масштабирует её.
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Сначала выберите файл темы.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Детали скопированы!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Готово! Папка открыта и детали скопированы — перетащите файлы на страницу.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Доступна новая версия {0}</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Обновить сейчас</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Позже (24ч)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Пропустить</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Автоматически проверять обновления</sys:String>
 </ResourceDictionary>
 

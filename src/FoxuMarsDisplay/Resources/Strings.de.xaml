@@ -330,5 +330,10 @@ Vorausgefülltes GitHub-Issue öffnen?</sys:String>
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Bitte zuerst eine Theme-Datei wählen.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Details kopiert!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Fertig! Ordner geöffnet &amp; Details kopiert — beide Dateien auf die Seite ziehen.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Neue Version {0} verfügbar</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Jetzt aktualisieren</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Später (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Überspringen</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Automatisch nach Updates suchen</sys:String>
 </ResourceDictionary>
 

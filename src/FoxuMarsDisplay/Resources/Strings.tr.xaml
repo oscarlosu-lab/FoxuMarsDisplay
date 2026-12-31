@@ -330,5 +330,10 @@ Bulunan cihazlar: {1}
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Önce bir tema dosyası seçin.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Ayrıntılar kopyalandı!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Hazır! Klasör açıldı ve ayrıntılar kopyalandı — dosyaları sayfaya sürükleyin.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Yeni sürüm {0} mevcut</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Şimdi güncelle</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Daha sonra (24s)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Atla</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Güncellemeleri otomatik kontrol et</sys:String>
 </ResourceDictionary>
 

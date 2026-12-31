@@ -330,5 +330,10 @@ FoxuMarsDisplay 将自动缩放适配。
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ 请先选择一个主题文件。</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ 提交详情已复制！</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ 已就绪！文件夹已打开且详情已复制，请将两个文件拖到页面中。</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">发现新版本 {0}</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">立即更新</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">稍后提醒 (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">跳过此版本</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">自动检查更新</sys:String>
 </ResourceDictionary>
 

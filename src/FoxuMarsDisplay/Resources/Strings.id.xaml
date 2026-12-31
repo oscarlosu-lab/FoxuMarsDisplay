@@ -330,5 +330,10 @@ Buka issue GitHub yang sudah terisi sekarang?</sys:String>
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Pilih file tema terlebih dahulu.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ Detail disalin!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ Siap! Folder dibuka &amp; detail disalin — seret kedua file ke halaman.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Versi baru {0} tersedia</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Perbarui sekarang</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Nanti (24j)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">Lewati</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Periksa pembaruan secara otomatis</sys:String>
 </ResourceDictionary>
 

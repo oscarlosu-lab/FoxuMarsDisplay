@@ -330,5 +330,10 @@ FoxuMarsDisplay が自動的にサイズ調整します。
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ 先にテーマファイルを選択してください。</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ 詳細をコピーしました！</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ 準備完了！フォルダを開き詳細をコピーしました。両ファイルを投稿ページへドラッグしてください。</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">新しいバージョン {0} が利用可能</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">今すぐ更新</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">あとで (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">スキップ</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">自動的に更新を確認</sys:String>
 </ResourceDictionary>
 

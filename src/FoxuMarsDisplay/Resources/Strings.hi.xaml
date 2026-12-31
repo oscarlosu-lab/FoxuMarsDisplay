@@ -330,5 +330,10 @@ FoxuMarsDisplay इसे स्वतः स्केल कर देगा।
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ कृपया पहले एक थीम फ़ाइल चुनें।</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ विवरण कॉपी हो गया!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ तैयार! फ़ोल्डर खुल गया और विवरण कॉपी हुआ — दोनों फ़ाइलें पेज पर ड्रैग करें।</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">नया संस्करण {0} उपलब्ध है</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">अभी अपडेट करें</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">बाद में (24h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">छोड़ें</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">स्वतः अपडेट जांचें</sys:String>
 </ResourceDictionary>
 

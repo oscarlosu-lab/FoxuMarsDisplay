@@ -330,5 +330,10 @@ Dispositivos encontrados: {1}
     <sys:String x:Key="Str_Share_SelectFirst">⚠️ Selecciona primero un archivo de tema.</sys:String>
     <sys:String x:Key="Str_Share_Copied">✅ ¡Detalles copiados al portapapeles!</sys:String>
     <sys:String x:Key="Str_Share_PreparedOk">✅ ¡Listo! Carpeta abierta y detalles copiados: arrastra el tema y preview.png a la página.</sys:String>
+    <sys:String x:Key="Str_UpdateBannerTitleFmt">Nueva versión {0} disponible</sys:String>
+    <sys:String x:Key="Str_UpdateBtnNow">Actualizar ahora</sys:String>
+    <sys:String x:Key="Str_UpdateBtnPostpone">Posponer (24 h)</sys:String>
+    <sys:String x:Key="Str_UpdateBtnSkip">No actualizar</sys:String>
+    <sys:String x:Key="Str_AutoCheckUpdates">Buscar actualizaciones automáticamente</sys:String>
 </ResourceDictionary>
 

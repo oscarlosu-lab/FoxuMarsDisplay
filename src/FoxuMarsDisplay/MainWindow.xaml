@@ -95,6 +95,27 @@
 
                 <!-- Main Pages -->
                 <Grid Grid.Column="1" Margin="18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Update Available Banner -->
+                    <Border x:Name="UpdateBanner" Grid.Row="0" Visibility="Collapsed"
+                            Margin="0,0,0,12" Padding="14,10" CornerRadius="8"
+                            Background="#1E2942" BorderBrush="#38BDF8" BorderThickness="1">
+                        <DockPanel LastChildFill="True">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <Button x:Name="BtnUpdateNow" Content="{DynamicResource Str_UpdateBtnNow}" Style="{StaticResource AccentButton}" Height="28" Padding="12,0" Margin="0,0,6,0" Click="OnUpdateNowClick" />
+                                <Button x:Name="BtnUpdatePostpone" Content="{DynamicResource Str_UpdateBtnPostpone}" Style="{StaticResource CyberButton}" Height="28" Padding="10,0" Margin="0,0,6,0" Click="OnUpdatePostponeClick" />
+                                <Button x:Name="BtnUpdateSkip" Content="{DynamicResource Str_UpdateBtnSkip}" Style="{StaticResource CyberButton}" Height="28" Padding="10,0" Click="OnUpdateSkipClick" />
+                            </StackPanel>
+                            <TextBlock x:Name="TxtUpdateBanner" VerticalAlignment="Center" TextWrapping="Wrap"
+                                       Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold" FontSize="12.5" />
+                        </DockPanel>
+                    </Border>
+
+                    <Grid Grid.Row="1">
                     <!-- TAB 1: PANTALLAS -->
                     <ScrollViewer x:Name="PageScreens" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
@@ -462,6 +483,7 @@
                                     </DockPanel>
                                     <CheckBox x:Name="ChkPauseFullscreen" Content="{DynamicResource Str_PauseFullscreen}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" Click="OnSystemFlagsChanged" />
                                     <CheckBox x:Name="ChkMinimizeToTray" Content="{DynamicResource Str_MinimizeToTray}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" Click="OnSystemFlagsChanged" />
+                                    <CheckBox x:Name="ChkAutoCheckUpdates" Content="{DynamicResource Str_AutoCheckUpdates}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" Click="OnSystemFlagsChanged" />
                                     <CheckBox x:Name="ChkAutoStart" Content="{DynamicResource Str_AutoStart}" Foreground="{StaticResource TextPrimary}" Margin="0,0,0,12" Click="OnAutoStartChanged" />
 
                                     <Border Background="#120F1B" BorderBrush="{StaticResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,12">
@@ -667,6 +689,7 @@
                             </Border>
                         </StackPanel>
                     </ScrollViewer>
+                    </Grid>
                 </Grid>
             </Grid>
 
